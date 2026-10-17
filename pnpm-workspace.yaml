@@ -7,3 +7,8 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@bernardsapida/web-ui@0.2.1 || 0.4.3 || 0.4.6 || 0.4.7 || 0.4.9 || 1.0.0 || 1.1.0 || 1.1.1'
   - vite@8.3.1
+  - '@tanstack/router-cli@1.167.45'
+  - '@tanstack/router-core@1.171.38'
+  - '@tanstack/router-generator@1.167.45'
+  - '@tanstack/router-plugin@1.168.47'
+  - lucide-react@1.58.0

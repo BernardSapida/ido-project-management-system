@@ -12,7 +12,7 @@ import { AppTabs } from "../../AppTabs";
 import { Kbd, Separator, Slider, Spinner } from "@heroui/react";
 import {
 	Apple,
-	Chrome,
+	Globe,
 	FilePlus2,
 	Info,
 	type LucideIcon,
@@ -448,7 +448,7 @@ export function ThemePreviewBoard({ className }: ThemePreviewBoardProps) {
 					</div>
 					<AppButton
 						fullWidth
-						icon={Chrome}
+						icon={Globe}
 						variant="secondary"
 					>
 						Continue with Google
