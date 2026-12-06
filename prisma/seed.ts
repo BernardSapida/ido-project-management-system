@@ -20,6 +20,7 @@ const prisma = new PrismaClient({ adapter });
 const ROLE_DEFAULT_PERMISSIONS: Record<string, Action[]> = {
 	ADMIN: [],
 	BUDGET_OFFICER: ["ADD_COMMENT", "APPROVE_BUDGET"],
+	DEPT_HEAD: ["ADD_COMMENT", "APPROVE_DEPT_HEAD"],
 	DIRECTOR: ["ADD_COMMENT", "APPROVE_DIRECTOR"],
 	IDO_CHAIRPERSON: ["ADD_COMMENT", "REVIEW_REQUEST"],
 	IDO_OFFICER: ["ADD_COMMENT", "REVIEW_REQUEST"],
@@ -78,6 +79,12 @@ const ACCOUNTS = [
 		name: "Smith Doe",
 		role: "USER" as Role,
 		position: "FACULTY_REPRESENTATIVE",
+		/*
+		 * A department, so a request Smith submits goes to the Dept. Head first.
+		 * John has none, so his go straight to IDO - until he picks one on his
+		 * profile, which is the demo of the optional field.
+		 */
+		department: "ENGINEERING",
 		status: "active" as STATUS,
 		profileComplete: true,
 		/*
@@ -131,6 +138,21 @@ const ACCOUNTS = [
 		status: "active" as STATUS,
 		profileComplete: true,
 		signatureUrl: signatureFromFile("budget-officer-ben-cruz.png", "Ben Cruz"),
+	},
+	{
+		/*
+		 * The one Dept. Head / Immediate Supervisor, for every department. Approves
+		 * a request filed by a requestor with a department before IDO sees it.
+		 */
+		email: "head@gmail.com",
+		firstname: "Elena",
+		lastname: "Bautista",
+		name: "Elena Bautista",
+		role: "DEPT_HEAD" as Role,
+		position: null,
+		status: "active" as STATUS,
+		profileComplete: true,
+		signatureUrl: signatureFromFile("dept-head-elena-bautista.png", "Elena Bautista"),
 	},
 ];
 
@@ -280,6 +302,7 @@ async function main() {
 		const actors: FlowActors = {
 			budgetOfficer: requireActor("BUDGET_OFFICER"),
 			chairperson: requireActor("IDO_CHAIRPERSON"),
+			deptHead: requireActor("DEPT_HEAD"),
 			director: requireActor("DIRECTOR"),
 			idoOfficer: requireActor("IDO_OFFICER"),
 			requestor: requireActor("USER"),

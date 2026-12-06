@@ -103,6 +103,7 @@ export function SignatureSummary({ request }: SignatureSummaryProps) {
 		<AppCard
 			data-cy="signature-summary"
 			description="The signatures already on this request. Signing below puts your name under all of them and releases the form."
+			descriptionLines="none"
 			headingLevel={2}
 			title="What you are countersigning"
 		>

@@ -54,6 +54,7 @@ function fileNameFor(request: RequestPdfData): string {
 function buildDocument({ request, signatures }: DocumentProps) {
 	return (
 		<RequestFormPDFDocument
+			deptHeadSignatureBase64={signatures.deptHeadSignatureBase64}
 			finalDirectorSignatureBase64={signatures.finalDirectorSignatureBase64}
 			idoFinalSignatureBase64={signatures.idoFinalSignatureBase64}
 			// The server has already redacted on these rules. Re-derived here so the

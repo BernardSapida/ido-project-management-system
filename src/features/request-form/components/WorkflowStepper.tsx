@@ -1,7 +1,9 @@
 import { AppStepper } from "@/components/web-ui";
-import { ClipboardCheck, FileText, Gavel, Search, Send, ShieldCheck } from "lucide-react";
+import { ClipboardCheck, FileText, Gavel, type LucideIcon, Search, Send, ShieldCheck, UserCheck } from "lucide-react";
 
 interface WorkflowStepperProps {
+	/** Set only on a request filed with a department; adds the Dept. Head step. */
+	deptHeadStatus?: string | null;
 	idoEvaluationStatus?: string | null;
 	masterStatus: string;
 }
@@ -26,11 +28,15 @@ const WORKFLOW_STEPS = [
 	{ icon: FileText, key: "DRAFT", label: "Draft" },
 	{ icon: Send, key: "SUBMITTED", label: "Submitted" },
 	{ icon: Search, key: "UNDER_IDO_REVIEW", label: "IDO Evaluation" },
-	{ icon: Gavel, key: "UNDER_DIRECTOR_REVIEW", label: "Director Review" },
+	{ icon: Gavel, key: "UNDER_DIRECTOR_REVIEW", label: "Budget/Director" },
 	{ icon: ClipboardCheck, key: "UNDER_IDO_FINAL_REVIEW", label: "IDO Final" },
 	{ icon: ShieldCheck, key: "UNDER_FINAL_DIRECTOR_REVIEW", label: "Final Director" },
 	{ icon: ClipboardCheck, key: "COMPLETED", label: "Completed" },
 ] as const;
+
+/** Inserted after Submitted, only for a request that went through a Dept. Head. */
+const DEPT_HEAD_STEP = { icon: UserCheck, key: "UNDER_DEPT_HEAD_REVIEW", label: "Dept. Head" };
+const DEPT_HEAD_INSERT_AT = 2;
 
 /**
  * Where each status stops the marker.
@@ -62,21 +68,42 @@ const STEP_INDEX_BY_STATUS: Record<string, number> = {
 
 const REJECTED_STATUSES = new Set([
 	"BUDGET_OFFICER_REJECTED",
+	"DEPT_HEAD_REJECTED",
 	"DIRECTOR_REJECTED",
 	"FINAL_REJECTED",
 	"IDO_FINAL_REJECTED",
 	"REJECTED_BY_IDO",
 ]);
 
-export function WorkflowStepper({ idoEvaluationStatus, masterStatus }: WorkflowStepperProps) {
+export function WorkflowStepper({ deptHeadStatus, idoEvaluationStatus, masterStatus }: WorkflowStepperProps) {
+	/*
+	 * The Dept. Head step exists only on a request that went through one - filed
+	 * by a requestor with a department. It sits after Submitted, and every step
+	 * after it moves one place right.
+	 */
+	const hasDeptHead = Boolean(deptHeadStatus);
+	const shift = (index: number) => (hasDeptHead && index >= DEPT_HEAD_INSERT_AT ? index + 1 : index);
+
+	const baseSteps: { icon: LucideIcon; key: string; label: string }[] = WORKFLOW_STEPS.map((step) => ({ ...step }));
+	const allSteps = hasDeptHead
+		? [...baseSteps.slice(0, DEPT_HEAD_INSERT_AT), DEPT_HEAD_STEP, ...baseSteps.slice(DEPT_HEAD_INSERT_AT)]
+		: baseSteps;
+
+	const isReturnedByDeptHead = masterStatus === "RETURNED" && deptHeadStatus === "DEPT_HEAD_RETURNED";
 	const isReturned = masterStatus === "RETURNED" || idoEvaluationStatus === "RETURNED_TO_REQUESTOR";
 	const isRejected = REJECTED_STATUSES.has(masterStatus);
+	const isAtDeptHead = masterStatus === "UNDER_DEPT_HEAD_REVIEW" || masterStatus === "DEPT_HEAD_REJECTED";
 
-	// A returned request sits at the IDO stage in the sequence, wherever its
-	// master status happens to read, because that is the desk that sent it back.
-	const currentStep = isReturned ? 2 : (STEP_INDEX_BY_STATUS[masterStatus] ?? 0);
+	// A returned request sits at the desk that sent it back: the Dept. Head, or
+	// the IDO stage wherever its master status happens to read.
+	const currentStep =
+		isReturnedByDeptHead || isAtDeptHead
+			? DEPT_HEAD_INSERT_AT
+			: isReturned
+				? shift(2)
+				: shift(STEP_INDEX_BY_STATUS[masterStatus] ?? 0);
 
-	const steps = WORKFLOW_STEPS.map((step, index) => {
+	const steps = allSteps.map((step, index) => {
 		if (index !== currentStep || (!isReturned && !isRejected)) return { ...step };
 
 		// The stage's own name is replaced rather than annotated. "IDO Evaluation"

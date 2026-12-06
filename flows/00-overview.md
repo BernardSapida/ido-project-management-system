@@ -27,7 +27,7 @@ replace it with your captured image when building the demo PDF.
 
 ```
 User submits ──► IDO first review ──► [Budget Officer] ──► Director ──►
-IDO Chairperson (final) ──► Director (final) ──► APPROVED ──► User submits CSM ──► COMPLETED
+IDO Chairperson (final) ──► Director (final) ──► APPROVED ──► User answers CSM ──► COMPLETED
 ```
 
 > **Important rule:** The **Budget Officer stage is conditional.** It only appears if at
@@ -47,7 +47,7 @@ IDO Chairperson (final) ──► Director (final) ──► APPROVED ──► 
 | Approved | All approvals done, waiting for CSM |
 | For Next Year PPMP | Deferred — no budget this year |
 | Rejected by IDO / Budget / Director / Final | Stopped at that stage |
-| Completed | CSM submitted — fully done |
+| Completed | CSM answered and confirmed — fully done |
 
 ---
 
@@ -59,4 +59,4 @@ IDO Chairperson (final) ──► Director (final) ──► APPROVED ──► 
 4. [04-director-first-approval.md](./04-director-first-approval.md) — Director first approval
 5. [05-ido-chairperson-final-review.md](./05-ido-chairperson-final-review.md) — IDO Chairperson final review & sign
 6. [06-director-final-approval.md](./06-director-final-approval.md) — Director final approval
-7. [07-user-csm.md](./07-user-csm.md) — User submits CSM (last step)
+7. [07-user-csm.md](./07-user-csm.md) — User answers the CSM (last step)

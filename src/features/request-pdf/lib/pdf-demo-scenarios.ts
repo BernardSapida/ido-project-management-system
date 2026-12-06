@@ -56,11 +56,16 @@ const DIRECTOR_SIGNED_AT = "2026-02-02T01:00:00.000Z";
 /** A draft nobody has filed: the request's own answers, and nothing any desk
  *  has written. Every scenario starts here. */
 const BASE: RequestPdfData = {
-	approverNote: null,
+	deptHeadName: null,
+	deptHeadSignatureUrl: null,
+	deptHeadSignedAt: null,
 	details:
 		"The roofing has three active leaks over the cookery laboratory and the trusses show corrosion along the eastern span. The room has been out of use since the second week of January.",
 	documentNumber: null,
+	idoActionNote: null,
+	idoReason: null,
 	finalDirectorName: null,
+	finalDirectorNote: null,
 	finalDirectorSignatureUrl: null,
 	finalDirectorSignedAt: null,
 	finalDirectorStatus: null,
@@ -145,7 +150,7 @@ const DIRECTOR_REVIEW: DemoStage = {
 	label: "Director Review",
 	note: "IDO recommended it - which is what moved it to this desk - so their half of the sheet fills now: the Yes box, the reason, and the final title and reference the rest of the form is laid out around. The budget check and the Campus Director's FIRST approval happen here and have no cell on TUPC-F-OCD-IDO-01 at all.",
 	patch: {
-		approverNote: RECOMMEND_NOTE,
+		idoReason: RECOMMEND_NOTE,
 		finalTitle: FINAL_TITLE,
 		idoEvaluationStatus: "RECOMMENDED_BY_IDO",
 		masterStatus: "UNDER_DIRECTOR_REVIEW",
@@ -213,7 +218,7 @@ export const PDF_DEMO_SCENARIOS: DemoScenario[] = [
 				label: "Returned",
 				note: "The No box is ticked, ACTION shows Resubmit Request, and the reason becomes the instruction. The document number stays - a resubmit keeps it, so the paper copy already filed under it is still the same request.",
 				patch: {
-					approverNote:
+					idoReason:
 						"Please attach the electrical load computation and a quotation from at least two suppliers, then submit again.",
 					idoEvaluationStatus: "RETURNED_TO_REQUESTOR",
 					masterStatus: "RETURNED",
@@ -235,7 +240,7 @@ export const PDF_DEMO_SCENARIOS: DemoScenario[] = [
 				label: "Rejected",
 				note: "No is ticked and ACTION shows Disapproved - which is what tells this apart from a return on paper, where both otherwise print the same No box and the same reason. The IDO signature block stays empty: a refusal is not a signed instrument.",
 				patch: {
-					approverNote:
+					idoReason:
 						"Equipment procurement is not an infrastructure request and does not go through IDO. Please file this with the Supply Office instead.",
 					idoEvaluationStatus: "REJECTED_BY_IDO",
 					masterStatus: "REJECTED_BY_IDO",
@@ -259,6 +264,8 @@ export const PDF_DEMO_SCENARIOS: DemoScenario[] = [
 				label: "IDO Final Rejected",
 				note: "The chairperson refuses, so the IDO half of the sheet shows Disapproved - and their signature block stays EMPTY. That is the pair worth reading together: the ACTION boxes record what a desk decided, the signature block records what they signed, and a refusal is not a signed instrument. The request never reaches the Campus Director, so the block below is untouched.",
 				patch: {
+					idoActionNote:
+						"The scope overlaps the roofing project already approved for this building. Please coordinate with that project instead.",
 					idoFinalStatus: "IDO_FINAL_REJECTED",
 					masterStatus: "IDO_FINAL_REJECTED",
 				},
@@ -282,6 +289,8 @@ export const PDF_DEMO_SCENARIOS: DemoScenario[] = [
 				label: "Final Rejected",
 				note: "Disapproved is ticked and the Campus Director's block stays blank - a refusal is not a signed instrument, so there is nothing to stamp. The IDO Chairperson's block above KEEPS its signature: they did approve, and a refusal at this desk does not retract the desk before it.",
 				patch: {
+					finalDirectorNote:
+						"No funds remain under this year's infrastructure allocation. Please refile in the next budget cycle.",
 					finalDirectorStatus: "FINAL_REJECTED",
 					masterStatus: "FINAL_REJECTED",
 				},
@@ -316,6 +325,8 @@ export function requestAtStage(scenario: DemoScenario, index: number): RequestPd
  */
 export function signaturesAtStage(request: RequestPdfData): SignaturesBase64 {
 	return {
+		// The demo walkthrough has no Dept. Head stage.
+		deptHeadSignatureBase64: null,
 		finalDirectorSignatureBase64: request.finalDirectorStatus === "APPROVED" ? demoSignature(CAMPUS_DIRECTOR) : null,
 		idoFinalSignatureBase64: request.idoFinalStatus === "IDO_FINAL_APPROVED" ? demoSignature(IDO_CHAIRPERSON) : null,
 		requestorSignatureBase64: request.requestSubmittedAt ? demoSignature(REQUESTOR) : null,

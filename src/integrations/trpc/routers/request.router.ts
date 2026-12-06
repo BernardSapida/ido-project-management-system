@@ -6,6 +6,11 @@ import {
 	budgetRejectSchema,
 } from "@/features/budget-review/validations/schema/budget-approver.schema";
 import {
+	deptHeadApproveSchema,
+	deptHeadRejectSchema,
+	deptHeadReturnSchema,
+} from "@/features/dept-head-review/validations/schema/dept-head-approver.schema";
+import {
 	directorApproveSchema,
 	directorRejectSchema,
 } from "@/features/director-review/validations/schema/director-approver.schema";
@@ -36,9 +41,12 @@ import { assertCanReadRequest } from "@/lib/request-access";
 import { readUploadedObject } from "@/lib/s3.server";
 import {
 	BUDGET_ACTIONABLE_DIRECTOR_STATUS,
+	DEPT_HEAD_SKIPPED_STATUS,
+	deptHeadStatusMap,
 	directorReviewStatusMap,
 	finalDirectorStatusMap,
 	idoFinalStatusMap,
+	isDeptHeadActionableStatus,
 	isDirectorApprovableStatus,
 	isDirectorRejectableStatus,
 	isEditableStatus,
@@ -46,8 +54,9 @@ import {
 	isIdoActionableStatus,
 	isIdoFinalActionableStatus,
 	masterStatusMap,
+	NEEDS_ACTION_STATUSES,
+	NOT_APPROVED_STATUSES,
 	PENDING_STATUSES,
-	REJECTED_STATUSES,
 	STATUS_GROUPS,
 } from "@/lib/status-maps/request-status";
 import { storageKeyOf } from "@/lib/upload-urls";
@@ -156,6 +165,11 @@ const REQUEST_DETAIL_SELECT = {
 	attachments: true,
 	completionStatus: true,
 	createdAt: true,
+	// The department the request was filed under, and where it stands with the
+	// Dept. Head. Neither is a secret from the requestor: the stepper draws the
+	// Dept. Head step from them.
+	department: true,
+	deptHeadStatus: true,
 	details: true,
 	documentNumber: true,
 	finalTitle: true,
@@ -243,6 +257,8 @@ async function loadOwnEditableRequest(id: string, userId: string, verb: "edited"
  */
 const IDO_FIRST_STAGE_SCOPE: RequestWhereInput[] = [
 	{ masterStatus: "SUBMITTED" },
+	// Still with the Dept. Head, but IDO may act first and close that step.
+	{ masterStatus: "UNDER_DEPT_HEAD_REVIEW" },
 	{
 		idoEvaluationStatus: {
 			in: ["UNDER_IDO_REVIEW", "RECOMMENDED_BY_IDO", "RETURNED_TO_REQUESTOR", "REJECTED_BY_IDO", "FOR_NEXT_YEAR_PPMP"],
@@ -274,6 +290,11 @@ const IDO_FIRST_STAGE_SCOPE: RequestWhereInput[] = [
  * exactly what IRMS-old logged as "Request is not available for IDO review".
  */
 const STAFF_QUEUE_SCOPE = {
+	/*
+	 * One Dept. Head for every department, so the scope is every request that
+	 * went through the Dept. Head stage at all - waiting, or already decided.
+	 */
+	DEPT_HEAD: [{ deptHeadStatus: { not: null } }],
 	BUDGET_OFFICER: [
 		{ directorReviewStatus: { in: ["UNDER_BUDGET_OFFICER_REVIEW", "BUDGET_OFFICER_REJECTED"] } },
 		{ budgetOfficerSignedAt: { not: null } },
@@ -314,7 +335,12 @@ type StaffRole = keyof typeof STAFF_QUEUE_SCOPE;
 const STAFF_QUEUE_ROLES = Object.keys(STAFF_QUEUE_SCOPE) as StaffRole[];
 
 /** The stage columns a "waiting" rule may be written against. */
-type StageColumn = "directorReviewStatus" | "finalDirectorStatus" | "idoFinalStatus" | "masterStatus";
+type StageColumn =
+	| "deptHeadStatus"
+	| "directorReviewStatus"
+	| "finalDirectorStatus"
+	| "idoFinalStatus"
+	| "masterStatus";
 
 /**
  * One "waiting" rule, as a column and the values on it, rather than as a ready
@@ -340,6 +366,7 @@ interface StageClause {
  * builder means the compiler will not tell you first.
  */
 const NULLABLE_STAGE_COLUMNS: ReadonlySet<StageColumn> = new Set<StageColumn>([
+	"deptHeadStatus",
 	"directorReviewStatus",
 	"finalDirectorStatus",
 	"idoFinalStatus",
@@ -355,6 +382,7 @@ const NULLABLE_STAGE_COLUMNS: ReadonlySet<StageColumn> = new Set<StageColumn>([
  * both - is a staff member's counters disagreeing with their own table.
  */
 const STAFF_WAITING_SCOPE = {
+	DEPT_HEAD: [{ column: "deptHeadStatus", values: ["UNDER_DEPT_HEAD_REVIEW"] }],
 	BUDGET_OFFICER: [{ column: "directorReviewStatus", values: ["UNDER_BUDGET_OFFICER_REVIEW"] }],
 	DIRECTOR: [
 		/*
@@ -367,10 +395,10 @@ const STAFF_WAITING_SCOPE = {
 		{ column: "finalDirectorStatus", values: ["UNDER_FINAL_DIRECTOR_APPROVAL"] },
 	],
 	IDO_CHAIRPERSON: [
-		{ column: "masterStatus", values: ["SUBMITTED", "UNDER_IDO_REVIEW"] },
+		{ column: "masterStatus", values: ["SUBMITTED", "UNDER_IDO_REVIEW", "UNDER_DEPT_HEAD_REVIEW"] },
 		{ column: "idoFinalStatus", values: ["UNDER_IDO_FINAL_REVIEW"] },
 	],
-	IDO_OFFICER: [{ column: "masterStatus", values: ["SUBMITTED", "UNDER_IDO_REVIEW"] }],
+	IDO_OFFICER: [{ column: "masterStatus", values: ["SUBMITTED", "UNDER_IDO_REVIEW", "UNDER_DEPT_HEAD_REVIEW"] }],
 } satisfies Record<StaffRole, StageClause[]>;
 
 /** The rows this desk can act on now. */
@@ -615,6 +643,27 @@ const IDO_OUTCOMES = {
  * that never committed - is worse, because the timeline then reports a decision
  * that was never taken.
  */
+/**
+ * IDO acting on a request the Dept. Head has not decided yet closes that step,
+ * as the Director approving past an open budget review closes the budget step.
+ * The head's box on the printed form stays unsigned.
+ */
+function closeDeptHeadStep(fromStatus: string) {
+	return fromStatus === "UNDER_DEPT_HEAD_REVIEW" ? { deptHeadStatus: DEPT_HEAD_SKIPPED_STATUS } : {};
+}
+
+/**
+ * Which audit entries feed which note cell on the printed form. Approvals at
+ * the two final desks take no note of their own (the IDO Chairperson's entry
+ * records a title rename, which is not a note to the requestor), so only their
+ * rejections are listed.
+ */
+const PDF_NOTE_ACTIONS = {
+	finalDirectorNote: ["FINAL_DIRECTOR_REJECTED"],
+	idoActionNote: ["IDO_FINAL_REJECTED"],
+	idoReason: ["RECOMMENDED_BY_IDO", "RETURNED_TO_REQUESTOR", "REJECTED_BY_IDO", "DEFERRED_TO_NEXT_YEAR_PPMP"],
+} as const;
+
 async function applyIdoOutcome(
 	outcome: keyof typeof IDO_OUTCOMES,
 	{ actorId, fromStatus, id, note }: { actorId: string; fromStatus: string; id: string; note?: string },
@@ -623,8 +672,11 @@ async function applyIdoOutcome(
 
 	return await prisma.$transaction(async (tx) => {
 		const request = await tx.request.update({
-			where: { id },
-			data: { idoEvaluationStatus, masterStatus },
+			// `masterStatus` in the where: if the Dept. Head acted between the
+			// guard's read and this write, the update finds nothing and fails
+			// rather than overwriting their decision.
+			where: { id, masterStatus: fromStatus },
+			data: { idoEvaluationStatus, masterStatus, ...closeDeptHeadStep(fromStatus) },
 			select: { id: true, idoEvaluationStatus: true },
 		});
 
@@ -691,6 +743,43 @@ async function loadBudgetActionableRequest(id: string, userId: string) {
 		throw new TRPCError({
 			code: "FORBIDDEN",
 			message: `This request is not at the budget review stage (${label})`,
+		});
+	}
+
+	return existing;
+}
+
+/* -------------------------------------------------------------------------- */
+/* The Dept. Head - first stage for a request filed with a department          */
+
+/**
+ * The Dept. Head's stage guard, shared by all three of their actions.
+ *
+ * Reads `deptHeadStatus`, never `masterStatus`, for the reason the other desks
+ * read their own columns: it is the column only this stage writes. The grant is
+ * checked first - the role gate has already established this is a Dept. Head,
+ * and a Dept. Head may read every request in their scope, so the order leaks
+ * nothing. The refusal names the stage, because it is what a page left open on a
+ * request that has since moved gets back.
+ */
+async function loadDeptHeadActionableRequest(id: string, userId: string) {
+	await assertPermission(userId, "APPROVE_DEPT_HEAD");
+
+	const existing = await prisma.request.findUnique({
+		where: { id },
+		select: { deptHeadStatus: true, masterStatus: true },
+	});
+
+	if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "Request not found" });
+
+	if (!isDeptHeadActionableStatus(existing.deptHeadStatus)) {
+		const label = existing.deptHeadStatus
+			? (deptHeadStatusMap[existing.deptHeadStatus]?.label ?? existing.deptHeadStatus)
+			: (masterStatusMap[existing.masterStatus]?.label ?? existing.masterStatus);
+
+		throw new TRPCError({
+			code: "FORBIDDEN",
+			message: `This request is not at the Dept. Head stage (${label})`,
 		});
 	}
 
@@ -1140,11 +1229,38 @@ export const requestRouter = {
 
 		const documentNumber = existing.documentNumber ?? (await generateDocumentNumber());
 
+		/*
+		 * Where it goes first. A requestor with a department on their profile is
+		 * routed to the Dept. Head, who approves before IDO sees it; one without goes
+		 * straight to IDO. Like the budget stage, the Dept. Head step only exists when
+		 * an active Dept. Head account does - otherwise nobody could ever act on it.
+		 *
+		 * The department is read from the profile NOW and copied onto the request, so
+		 * changing it later does not re-route a request already in flight. A resubmit
+		 * after a return goes through the Dept. Head again: the document changed.
+		 */
+		const [profile, deptHeadCount] = await Promise.all([
+			prisma.user.findUnique({ where: { id: user.id }, select: { department: true } }),
+			prisma.user.count({ where: { role: "DEPT_HEAD", status: "active" } }),
+		]);
+
+		const department = profile?.department ?? null;
+		const goesToDeptHead = Boolean(department) && deptHeadCount > 0;
+		const toStatus = goesToDeptHead ? "UNDER_DEPT_HEAD_REVIEW" : "SUBMITTED";
+
 		try {
 			return await prisma.$transaction(async (tx) => {
 				const request = await tx.request.update({
 					where: { id },
-					data: { documentNumber, idoEvaluationStatus: null, masterStatus: "SUBMITTED" },
+					data: {
+						department,
+						deptHeadSignatureUrl: null,
+						deptHeadSignedAt: null,
+						deptHeadStatus: goesToDeptHead ? "UNDER_DEPT_HEAD_REVIEW" : null,
+						documentNumber,
+						idoEvaluationStatus: null,
+						masterStatus: toStatus,
+					},
 					select: { documentNumber: true, id: true, masterStatus: true },
 				});
 
@@ -1154,7 +1270,7 @@ export const requestRouter = {
 						actorId: user.id,
 						fromStatus: existing.masterStatus,
 						requestId: id,
-						toStatus: "SUBMITTED",
+						toStatus,
 					},
 				});
 
@@ -1226,8 +1342,9 @@ export const requestRouter = {
 		const isChairDesk = user.role === "IDO_CHAIRPERSON";
 		const isApproverDesk = isBudgetDesk || isDirectorDesk || isChairDesk;
 		const isSignedTrailDesk = isDirectorDesk || isChairDesk;
+		const isDeptHeadDesk = user.role === "DEPT_HEAD";
 
-		const [request, canReview, canApproveBudget, canApproveDirector] = await Promise.all([
+		const [request, canReview, canApproveBudget, canApproveDirector, canApproveDeptHead] = await Promise.all([
 			prisma.request.findUnique({
 				where: { id: input.id },
 				select: {
@@ -1245,6 +1362,8 @@ export const requestRouter = {
 					 */
 					budgetOfficerSignatureUrl: true,
 					budgetOfficerSignedAt: true,
+					deptHeadSignatureUrl: true,
+					deptHeadSignedAt: true,
 					directorReviewStatus: true,
 					directorSignatureUrl: true,
 					directorSignedAt: true,
@@ -1298,6 +1417,9 @@ export const requestRouter = {
 			 * both procedures.
 			 */
 			isDirectorDesk ? hasPermission(user.id, "APPROVE_DIRECTOR") : Promise.resolve(false),
+			// And the Dept. Head's `APPROVE_DEPT_HEAD` grant. Decides nothing -
+			// `loadDeptHeadActionableRequest` re-checks it on all three procedures.
+			isDeptHeadDesk ? hasPermission(user.id, "APPROVE_DEPT_HEAD") : Promise.resolve(false),
 		]);
 
 		assertCanReadRequest(request, user);
@@ -1305,6 +1427,8 @@ export const requestRouter = {
 		const {
 			budgetOfficerSignatureUrl,
 			budgetOfficerSignedAt,
+			deptHeadSignatureUrl,
+			deptHeadSignedAt,
 			directorReviewStatus,
 			directorSignatureUrl,
 			directorSignedAt,
@@ -1327,8 +1451,13 @@ export const requestRouter = {
 			budgetOfficerSignatureUrl: isApproverDesk ? budgetOfficerSignatureUrl : null,
 			budgetOfficerSignedAt: isApproverDesk ? budgetOfficerSignedAt : null,
 			canApproveBudget,
+			canApproveDeptHead,
 			canApproveDirector,
 			canReview,
+			// The Dept. Head's stamp, for the Dept. Head's own page and for the desks
+			// after it. The requestor's page never draws a reviewer's signature.
+			deptHeadSignatureUrl: isDeptHeadDesk || isApproverDesk ? deptHeadSignatureUrl : null,
+			deptHeadSignedAt: isDeptHeadDesk || isApproverDesk ? deptHeadSignedAt : null,
 			directorReviewStatus: isApproverDesk ? directorReviewStatus : null,
 			directorSignatureUrl: isSignedTrailDesk ? directorSignatureUrl : null,
 			directorSignedAt: isSignedTrailDesk ? directorSignedAt : null,
@@ -1404,26 +1533,22 @@ export const requestRouter = {
 	 * The four counters above the list, in one transaction so they are four
 	 * readings of the same instant rather than four of four.
 	 *
-	 * They do NOT add up to `total`, and that is deliberate: DRAFT, RETURNED,
-	 * FOR_NEXT_YEAR_PPMP and COMPLETED are in `total` and in none of the other
-	 * three. Making the arithmetic balance would mean either inventing a fifth
-	 * tile nobody asked for or filing a draft under "pending", which tells the
-	 * user to wait for a reply to something they never sent.
+	 * Every master status falls in exactly one of the four groups, so the four
+	 * always add up to the requestor's total - a Completed request no longer
+	 * counts in a total and nowhere else. The groups are the ones in
+	 * `STATUS_GROUPS`, so a card's number matches the rows a press on it shows.
 	 */
 	mySummary: protectedProcedure.query(async ({ ctx }) => {
 		const userId = ctx.user.id;
 
-		const [total, pending, approved, rejected] = await prisma.$transaction([
-			prisma.request.count({ where: { userId } }),
+		const [needsAction, inReview, completed, notApproved] = await prisma.$transaction([
+			prisma.request.count({ where: { masterStatus: { in: [...NEEDS_ACTION_STATUSES] }, userId } }),
 			prisma.request.count({ where: { masterStatus: { in: [...PENDING_STATUSES] }, userId } }),
-			// APPROVED only. COMPLETED is a later, different fact - the work is
-			// done - and folding it in here makes the tile disagree with the rows a
-			// press on it produces.
-			prisma.request.count({ where: { masterStatus: "APPROVED", userId } }),
-			prisma.request.count({ where: { masterStatus: { in: [...REJECTED_STATUSES] }, userId } }),
+			prisma.request.count({ where: { masterStatus: "COMPLETED", userId } }),
+			prisma.request.count({ where: { masterStatus: { in: [...NOT_APPROVED_STATUSES] }, userId } }),
 		]);
 
-		return { approved, pending, rejected, total };
+		return { completed, inReview, needsAction, notApproved };
 	}),
 	/**
 	 * One page of the staff queue, scoped to the caller's desk.
@@ -1516,7 +1641,7 @@ export const requestRouter = {
 			const search = input.search?.trim();
 
 			const where: RequestWhereInput = {
-				masterStatus: { in: ["SUBMITTED", "UNDER_IDO_REVIEW"] },
+				masterStatus: { in: ["SUBMITTED", "UNDER_IDO_REVIEW", "UNDER_DEPT_HEAD_REVIEW"] },
 				...(priority ? { priority } : {}),
 				...(search
 					? {
@@ -1598,8 +1723,11 @@ export const requestRouter = {
 
 			return await prisma.$transaction(async (tx) => {
 				const request = await tx.request.update({
-					where: { id },
+					// See `applyIdoOutcome`: fails rather than overwrite a Dept. Head
+					// decision made since the guard read the status.
+					where: { id, masterStatus: existing.masterStatus },
 					data: {
+						...closeDeptHeadStep(existing.masterStatus),
 						approverNote: note ?? null,
 						directorReviewStatus,
 						finalTitle,
@@ -1685,6 +1813,128 @@ export const requestRouter = {
 			const existing = await loadIdoActionableRequest(id, ctx.user.id);
 
 			return await applyIdoOutcome("defer", { actorId: ctx.user.id, fromStatus: existing.masterStatus, id, note });
+		}),
+
+	/**
+	 * The Dept. Head approves, and the request goes on to IDO.
+	 *
+	 * `masterStatus` moves to SUBMITTED, which is exactly where a request with no
+	 * department starts - so from here on IDO sees nothing different. The
+	 * signature is COPIED onto the request rather than joined, for the reason
+	 * `approveBudget` gives, and it is required: it is stamped into the
+	 * "DEPT. HEAD/IMMEDIATE SUPERVISOR" box on the printed form.
+	 */
+	approveByDeptHead: roleProcedure("DEPT_HEAD")
+		.input(deptHeadApproveSchema)
+		.mutation(async ({ ctx, input }) => {
+			const { id } = input;
+			const { user } = ctx;
+
+			const existing = await loadDeptHeadActionableRequest(id, user.id);
+
+			if (!user.signatureUrl) {
+				throw new TRPCError({
+					code: "FORBIDDEN",
+					message: "Your profile is missing a signature. Please complete your profile before approving.",
+				});
+			}
+
+			return await prisma.$transaction(async (tx) => {
+				const request = await tx.request.update({
+					where: { deptHeadStatus: "UNDER_DEPT_HEAD_REVIEW", id },
+					data: {
+						deptHeadSignatureUrl: user.signatureUrl,
+						deptHeadSignedAt: new Date(),
+						deptHeadStatus: "DEPT_HEAD_APPROVED",
+						masterStatus: "SUBMITTED",
+					},
+					select: { deptHeadStatus: true, id: true },
+				});
+
+				await tx.auditLog.create({
+					data: {
+						action: "APPROVED_BY_DEPT_HEAD",
+						actorId: user.id,
+						fromStatus: existing.masterStatus,
+						note: null,
+						requestId: id,
+						toStatus: "SUBMITTED",
+					},
+				});
+
+				return request;
+			});
+		}),
+
+	/**
+	 * The Dept. Head sends it back to the requestor to fix.
+	 *
+	 * `RETURNED` is one of the editable statuses, so the requestor edits and
+	 * resubmits, and the resubmit comes back to the Dept. Head. The note is the
+	 * instruction, shown on the requestor's request.
+	 */
+	returnByDeptHead: roleProcedure("DEPT_HEAD")
+		.input(deptHeadReturnSchema)
+		.mutation(async ({ ctx, input }) => {
+			const { id, note } = input;
+			const { user } = ctx;
+
+			const existing = await loadDeptHeadActionableRequest(id, user.id);
+
+			return await prisma.$transaction(async (tx) => {
+				const request = await tx.request.update({
+					where: { deptHeadStatus: "UNDER_DEPT_HEAD_REVIEW", id },
+					data: { deptHeadStatus: "DEPT_HEAD_RETURNED", masterStatus: "RETURNED" },
+					select: { deptHeadStatus: true, id: true },
+				});
+
+				await tx.auditLog.create({
+					data: {
+						action: "RETURNED_BY_DEPT_HEAD",
+						actorId: user.id,
+						fromStatus: existing.masterStatus,
+						note,
+						requestId: id,
+						toStatus: "RETURNED",
+					},
+				});
+
+				return request;
+			});
+		}),
+
+	/**
+	 * The Dept. Head says no. Terminal - the requestor has to file a new request.
+	 * No signature needed: a refusal is not a signed instrument.
+	 */
+	rejectByDeptHead: roleProcedure("DEPT_HEAD")
+		.input(deptHeadRejectSchema)
+		.mutation(async ({ ctx, input }) => {
+			const { id, note } = input;
+			const { user } = ctx;
+
+			const existing = await loadDeptHeadActionableRequest(id, user.id);
+
+			return await prisma.$transaction(async (tx) => {
+				const request = await tx.request.update({
+					where: { deptHeadStatus: "UNDER_DEPT_HEAD_REVIEW", id },
+					data: { deptHeadStatus: "DEPT_HEAD_REJECTED", masterStatus: "DEPT_HEAD_REJECTED" },
+					select: { deptHeadStatus: true, id: true },
+				});
+
+				await tx.auditLog.create({
+					data: {
+						action: "REJECTED_BY_DEPT_HEAD",
+						actorId: user.id,
+						fromStatus: existing.masterStatus,
+						note,
+						requestId: id,
+						toStatus: "DEPT_HEAD_REJECTED",
+					},
+				});
+
+				return request;
+			});
 		}),
 
 	/**
@@ -2164,9 +2414,9 @@ export const requestRouter = {
 	 *
 	 * ## The `Csm` row is created EMPTY
 	 *
-	 * `submittedAt` stays null - the requestor fills the form in themselves (spec
-	 * 015), and `completionStatus: "CSM_PENDING"` is what puts the banner in front
-	 * of them and what their CSM route keys on. Creating the row here rather than
+	 * `submittedAt` stays null until the requestor confirms they answered the
+	 * external CSM form, and `completionStatus: "CSM_PENDING"` is what puts the
+	 * QR-code card in front of them and what `csm.confirmAnswered` keys on. Creating the row here rather than
 	 * on first visit is what makes "was this ever asked for?" answerable from the
 	 * table rather than inferred from a status.
 	 *
@@ -2350,7 +2600,9 @@ export const requestRouter = {
 		const request = await prisma.request.findUnique({
 			where: { id: input.id },
 			select: {
-				approverNote: true,
+				deptHeadSignatureUrl: true,
+				deptHeadSignedAt: true,
+				deptHeadStatus: true,
 				details: true,
 				documentNumber: true,
 				finalDirectorSignatureUrl: true,
@@ -2391,8 +2643,21 @@ export const requestRouter = {
 						action: true,
 						actor: { select: { firstname: true, lastname: true, name: true } },
 						createdAt: true,
+						note: true,
 					},
-					where: { action: { in: ["SUBMITTED", "IDO_FINAL_APPROVED", "FINAL_DIRECTOR_APPROVED"] } },
+					where: {
+						action: {
+							in: [
+								"SUBMITTED",
+								"APPROVED_BY_DEPT_HEAD",
+								"IDO_FINAL_APPROVED",
+								"FINAL_DIRECTOR_APPROVED",
+								...PDF_NOTE_ACTIONS.idoReason,
+								...PDF_NOTE_ACTIONS.idoActionNote,
+								...PDF_NOTE_ACTIONS.finalDirectorNote,
+							],
+						},
+					},
 				},
 			},
 		});
@@ -2417,6 +2682,7 @@ export const requestRouter = {
 		 */
 		const isIdoSigned = request.idoFinalStatus === "IDO_FINAL_APPROVED";
 		const isFinalApproved = request.finalDirectorStatus === "APPROVED";
+		const isDeptHeadSigned = request.deptHeadStatus === "DEPT_HEAD_APPROVED";
 
 		/*
 		 * The name printed BESIDE a signature, released on exactly the rule that
@@ -2436,21 +2702,36 @@ export const requestRouter = {
 		};
 
 		/*
+		 * Each Notes/Reason cell prints the note of the desk it belongs to, taken
+		 * from the audit log - the one place every desk's note is kept. Only entries
+		 * since the LAST submit count: a request returned and sent again starts its
+		 * review over, and the old return note is not this round's reason.
+		 */
+		const submitIndexes = request.auditLogs.flatMap((entry, index) => (entry.action === "SUBMITTED" ? [index] : []));
+		const currentRound = request.auditLogs.slice(submitIndexes.at(-1) ?? 0);
+		const noteFor = (actions: readonly string[]): string | null =>
+			currentRound.filter((entry) => actions.includes(entry.action)).at(-1)?.note ?? null;
+
+		/*
 		 * `satisfies` rather than a bare return: the renderer is laid out cell by
 		 * cell against `RequestPdfData`, and a field renamed here without being
 		 * renamed there prints as an empty box on an official form rather than
 		 * failing anywhere a test would see it.
 		 */
 		return {
-			approverNote: request.approverNote,
+			deptHeadName: approverName("APPROVED_BY_DEPT_HEAD", isDeptHeadSigned),
+			deptHeadSignatureUrl: isDeptHeadSigned ? request.deptHeadSignatureUrl : null,
+			deptHeadSignedAt: isDeptHeadSigned ? (request.deptHeadSignedAt?.toISOString() ?? null) : null,
 			details: request.details,
 			documentNumber: request.documentNumber,
 			finalDirectorSignatureUrl: isFinalApproved ? request.finalDirectorSignatureUrl : null,
 			finalDirectorName: approverName("FINAL_DIRECTOR_APPROVED", isFinalApproved),
+			finalDirectorNote: noteFor(PDF_NOTE_ACTIONS.finalDirectorNote),
 			finalDirectorSignedAt: isFinalApproved ? (request.finalDirectorSignedAt?.toISOString() ?? null) : null,
 			finalDirectorStatus: request.finalDirectorStatus,
 			finalTitle: request.finalTitle,
 			id: request.id,
+			idoActionNote: noteFor(PDF_NOTE_ACTIONS.idoActionNote),
 			idoEvaluationStatus: request.idoEvaluationStatus,
 			idoFinalApproverName: approverName("IDO_FINAL_APPROVED", isIdoSigned),
 			idoFinalSignatureUrl: isIdoSigned ? request.idoFinalSignatureUrl : null,
@@ -2459,6 +2740,7 @@ export const requestRouter = {
 			   re-derives its own IDO gate from. `masterStatus` beside it is
 			   unredacted for the same reason. */
 			idoFinalStatus: request.idoFinalStatus,
+			idoReason: noteFor(PDF_NOTE_ACTIONS.idoReason),
 			masterStatus: request.masterStatus,
 			nameOfBuildingArea: request.finalTitle ?? request.title,
 			position: request.position,
@@ -2503,6 +2785,8 @@ export const requestRouter = {
 			const request = await prisma.request.findUnique({
 				where: { id: input.requestId },
 				select: {
+					deptHeadSignatureUrl: true,
+					deptHeadStatus: true,
 					finalDirectorSignatureUrl: true,
 					finalDirectorStatus: true,
 					idoFinalSignatureUrl: true,
@@ -2521,13 +2805,18 @@ export const requestRouter = {
 			const isIdoSigned = request.idoFinalStatus === "IDO_FINAL_APPROVED";
 			const isFinalApproved = request.finalDirectorStatus === "APPROVED";
 
-			const [requestorSignatureBase64, idoFinalSignatureBase64, finalDirectorSignatureBase64] = await Promise.all([
-				signatureAsDataUri(request.user.signatureUrl),
-				isIdoSigned ? signatureAsDataUri(request.idoFinalSignatureUrl) : null,
-				isFinalApproved ? signatureAsDataUri(request.finalDirectorSignatureUrl) : null,
-			]);
+			const isDeptHeadSigned = request.deptHeadStatus === "DEPT_HEAD_APPROVED";
+
+			const [requestorSignatureBase64, deptHeadSignatureBase64, idoFinalSignatureBase64, finalDirectorSignatureBase64] =
+				await Promise.all([
+					signatureAsDataUri(request.user.signatureUrl),
+					isDeptHeadSigned ? signatureAsDataUri(request.deptHeadSignatureUrl) : null,
+					isIdoSigned ? signatureAsDataUri(request.idoFinalSignatureUrl) : null,
+					isFinalApproved ? signatureAsDataUri(request.finalDirectorSignatureUrl) : null,
+				]);
 
 			return {
+				deptHeadSignatureBase64,
 				finalDirectorSignatureBase64,
 				idoFinalSignatureBase64,
 				requestorSignatureBase64,

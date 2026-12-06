@@ -1,7 +1,7 @@
-import { AppAlert, AppCard, AppChip, AppPageHeader } from "@/components/web-ui";
 import { createFileRoute } from "@tanstack/react-router";
-import { Lock } from "lucide-react";
+import { Lock, UserCheck } from "lucide-react";
 import { AppQueryError } from "@/components/project";
+import { AppAlert, AppCard, AppChip, AppPageHeader } from "@/components/web-ui";
 import { seo } from "@/config/seo.config";
 import { assertAuthenticatedRoleFn } from "@/features/auth/functions/auth.functions";
 import { IdoActionButtons } from "@/features/ido-review/components/IdoActionButtons";
@@ -122,6 +122,18 @@ function IdoReviewPage() {
 				/>
 			)}
 
+			{/* Optional desk, like the budget step: IDO may decide before the Dept.
+			    Head, and the reviewer should know that is what they are doing. */}
+			{request.masterStatus === "UNDER_DEPT_HEAD_REVIEW" ? (
+				<AppAlert
+					data-cy="ido-review-dept-head-pending"
+					description="The Dept. Head has not decided yet. You can still act now: that closes the Dept. Head step, and their box on the printed form stays unsigned."
+					icon={UserCheck}
+					status="warning"
+					title="Still waiting on the Dept. Head"
+				/>
+			) : null}
+
 			{/* The same component the requestor filled in, read-only — so a reviewer
 			    is looking at the document rather than at a summary of it. `canSubmit`
 			    is false: five roles can open a request and only its owner may send
@@ -129,6 +141,7 @@ function IdoReviewPage() {
 			<RequestForm
 				canSubmit={false}
 				defaultValues={toRequestFormValues(request)}
+				deptHeadStatus={request.deptHeadStatus}
 				documentNumber={request.documentNumber}
 				forceReadOnly
 				idoEvaluationStatus={request.idoEvaluationStatus}
@@ -168,6 +181,7 @@ function IdoReviewPage() {
 
 			<AppCard
 				description="Every step this request has been through."
+				descriptionLines="none"
 				headingLevel={2}
 				title="Activity"
 			>

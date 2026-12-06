@@ -59,7 +59,7 @@ const listInputSchema = z.object({
  * that edit must not be able to widen who can be created without touching this
  * line too.
  */
-const CREATABLE_ROLES = new Set(["IDO_OFFICER", "IDO_CHAIRPERSON", "DIRECTOR", "BUDGET_OFFICER"]);
+const CREATABLE_ROLES = new Set(["DEPT_HEAD", "IDO_OFFICER", "IDO_CHAIRPERSON", "DIRECTOR", "BUDGET_OFFICER"]);
 
 /** `undefined` rather than `""`, so an empty search never becomes a filter. */
 function trimmed(value: string | undefined): string | undefined {

@@ -177,6 +177,7 @@ export function DirectorActionButtons({
 			<AppCard
 				data-cy="director-actions"
 				description="Approving stamps your signature and sends it to the IDO Chairperson. Both outcomes are final for this stage."
+				descriptionLines="none"
 				headingLevel={2}
 				title="Your decision"
 			>

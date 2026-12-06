@@ -24,11 +24,13 @@ FROM deps AS app
 # Inlined into the client bundle at build time. Must be exactly what users type
 # in the browser, no trailing slash.
 ARG VITE_BASE_URL=http://localhost:4000
+# The external CSM form link. Optional - empty means the banner shows the QR only.
+ARG VITE_CSM_FORM_URL=
 
 COPY . .
 
 # Plain Node server output (.output/server/index.mjs), see vite.config.ts.
-ENV LAN_BUILD=1 VITE_BASE_URL=${VITE_BASE_URL}
+ENV LAN_BUILD=1 VITE_BASE_URL=${VITE_BASE_URL} VITE_CSM_FORM_URL=${VITE_CSM_FORM_URL}
 RUN pnpm exec vite build
 
 ENV NODE_ENV=production PORT=4000

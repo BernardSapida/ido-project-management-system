@@ -15,6 +15,7 @@ export const USER_ROLES = {
 	IDO_CHAIRPERSON: "IDO_CHAIRPERSON",
 	DIRECTOR: "DIRECTOR",
 	BUDGET_OFFICER: "BUDGET_OFFICER",
+	DEPT_HEAD: "DEPT_HEAD",
 } as const;
 
 export type UserRole = keyof typeof USER_ROLES;

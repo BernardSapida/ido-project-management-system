@@ -1,5 +1,5 @@
 import { AppKpi, AppKpiSkeleton, cn, usePressFeedback } from "@/components/web-ui";
-import { CheckCircle2, Clock, FileText, type LucideIcon, XCircle } from "lucide-react";
+import { CircleCheckBig, Clock, type LucideIcon, PenLine, XCircle } from "lucide-react";
 import type { RequestSummary, StatusGroupKey } from "../types";
 
 interface UserSummaryCardsProps {
@@ -19,21 +19,28 @@ interface UserSummaryCardsProps {
 }
 
 interface Counter {
-	group: StatusGroupKey;
+	group: Exclude<StatusGroupKey, null>;
 	icon: LucideIcon;
 	read: (summary: RequestSummary) => number;
 	title: string;
 }
 
 /**
- * Total first, because it is the set the other three are cut from, then the
- * three outcomes in the order a request meets them.
+ * Four groups that split every request between them, so they always add up to
+ * everything the requestor has filed. What is waiting on the requestor comes
+ * first, because it is the one they can do something about.
+ *
+ * - Needs Your Action: a draft to send, a return to fix, or an approved request
+ *   whose CSM form is still to be answered.
+ * - In Review: with a desk - Dept. Head, IDO, Budget/Director, final review.
+ * - Completed: done, CSM answered.
+ * - Not Approved: rejected at any desk, or deferred to next year's PPMP.
  */
 const COUNTERS: Counter[] = [
-	{ group: null, icon: FileText, read: (summary) => summary.total, title: "Total" },
-	{ group: "PENDING", icon: Clock, read: (summary) => summary.pending, title: "Pending" },
-	{ group: "APPROVED", icon: CheckCircle2, read: (summary) => summary.approved, title: "Approved" },
-	{ group: "REJECTED", icon: XCircle, read: (summary) => summary.rejected, title: "Rejected" },
+	{ group: "NEEDS_ACTION", icon: PenLine, read: (summary) => summary.needsAction, title: "Needs Your Action" },
+	{ group: "PENDING", icon: Clock, read: (summary) => summary.inReview, title: "In Review" },
+	{ group: "COMPLETED", icon: CircleCheckBig, read: (summary) => summary.completed, title: "Completed" },
+	{ group: "NOT_APPROVED", icon: XCircle, read: (summary) => summary.notApproved, title: "Not Approved" },
 ];
 
 /**
@@ -132,7 +139,7 @@ function CounterTile({
 				isActive && "ring-2 ring-primary ring-offset-2 ring-offset-background",
 				press.pressClassName,
 			)}
-			data-cy={`counter-${counter.group ?? "total"}`}
+			data-cy={`counter-${counter.group}`}
 			onClick={(event) => {
 				// `detail === 0` is a click with no pointer behind it - Enter or Space on
 				// the focused button - and it is the only way to give a keyboard press

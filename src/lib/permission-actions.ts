@@ -20,6 +20,7 @@ export const ACTION_VALUES = [
 	"CREATE_REQUEST",
 	"SUBMIT_REQUEST",
 	"ADD_COMMENT",
+	"APPROVE_DEPT_HEAD",
 	"REVIEW_REQUEST",
 	"APPROVE_BUDGET",
 	"APPROVE_DIRECTOR",
@@ -33,6 +34,10 @@ export const ALL_ACTIONS: PermissionAction[] = [...ACTION_VALUES];
 /** Label and description per action - read by the admin permissions modal. */
 export const ACTION_LABELS: Record<PermissionAction, { description: string; label: string }> = {
 	ADD_COMMENT: { label: "Add Comments", description: "Post comments on requests" },
+	APPROVE_DEPT_HEAD: {
+		label: "Approve as Dept. Head",
+		description: "Approve, reject, or return requests at the Dept. Head stage",
+	},
 	APPROVE_BUDGET: { label: "Approve Budget", description: "Approve or reject budget officer stage" },
 	APPROVE_DIRECTOR: { label: "Approve as Director", description: "Approve or reject at director stage" },
 	CREATE_REQUEST: { label: "Create Request", description: "Create new request drafts" },
@@ -40,7 +45,10 @@ export const ACTION_LABELS: Record<PermissionAction, { description: string; labe
 		label: "Review Request",
 		description: "Recommend, return, reject, or defer requests at IDO stage",
 	},
-	SUBMIT_CSM: { label: "Submit CSM Feedback", description: "Submit client satisfaction feedback after approval" },
+	SUBMIT_CSM: {
+		label: "Confirm CSM",
+		description: "Confirm the external client satisfaction form was answered, completing the request",
+	},
 	SUBMIT_REQUEST: { label: "Submit Request", description: "Submit draft requests for review" },
 };
 
@@ -51,6 +59,7 @@ export const ACTION_LABELS: Record<PermissionAction, { description: string; labe
 export const ROLE_DEFAULT_PERMISSIONS: Record<string, PermissionAction[]> = {
 	ADMIN: [],
 	BUDGET_OFFICER: ["ADD_COMMENT", "APPROVE_BUDGET"],
+	DEPT_HEAD: ["ADD_COMMENT", "APPROVE_DEPT_HEAD"],
 	DIRECTOR: ["ADD_COMMENT", "APPROVE_DIRECTOR"],
 	IDO_CHAIRPERSON: ["ADD_COMMENT", "REVIEW_REQUEST"],
 	IDO_OFFICER: ["ADD_COMMENT", "REVIEW_REQUEST"],

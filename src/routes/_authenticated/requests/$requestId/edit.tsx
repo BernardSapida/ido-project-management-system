@@ -192,6 +192,7 @@ function RequestEditPage() {
 			    `requestorIdentity`. */}
 			<RequestForm
 				defaultValues={{ ...toRequestFormValues(request), ...requestorIdentity(user) }}
+				deptHeadStatus={request.deptHeadStatus}
 				idoEvaluationStatus={request.idoEvaluationStatus}
 				masterStatus={request.masterStatus}
 				mode="edit"

@@ -186,6 +186,8 @@ const REPRESENTATIVE_POSITIONS = [
 ] as const;
 
 interface Props {
+	/** The Dept. Head's stamped signature, once they have approved. */
+	deptHeadSignatureBase64?: string | null;
 	finalDirectorSignatureBase64: string | null;
 	idoFinalSignatureBase64: string | null;
 	/** `finalDirectorStatus === "APPROVED"`. The server has already redacted on
@@ -199,6 +201,7 @@ interface Props {
 }
 
 export function RequestFormPDFDocument({
+	deptHeadSignatureBase64 = null,
 	finalDirectorSignatureBase64,
 	idoFinalSignatureBase64,
 	isFinalApproved,
@@ -262,7 +265,17 @@ export function RequestFormPDFDocument({
 	const dateFor = (position: string) => (request.position === position ? submittedDate : "");
 	const timeFor = (position: string) => (request.position === position ? submittedTime : "");
 
-	const departmentHeadSignature = signatureFor("DEPARTMENT_HEAD");
+	/*
+	 * Section 5, "DEPT. HEAD/IMMEDIATE SUPERVISOR". A request filed with a
+	 * department is approved by the Dept. Head, and once they have, the box is
+	 * theirs: their name, stamped signature, date and time. Otherwise it keeps the
+	 * old rule - filled only when the requestor themselves is a Department Head.
+	 */
+	const isDeptHeadSigned = Boolean(request.deptHeadName);
+	const sectionFiveName = isDeptHeadSigned ? (request.deptHeadName ?? "") : nameFor("DEPARTMENT_HEAD");
+	const departmentHeadSignature = isDeptHeadSigned ? deptHeadSignatureBase64 : signatureFor("DEPARTMENT_HEAD");
+	const sectionFiveDate = isDeptHeadSigned ? formatPdfDate(request.deptHeadSignedAt) : dateFor("DEPARTMENT_HEAD");
+	const sectionFiveTime = isDeptHeadSigned ? formatPdfTime(request.deptHeadSignedAt) : timeFor("DEPARTMENT_HEAD");
 
 	return (
 		<Document>
@@ -484,7 +497,7 @@ export function RequestFormPDFDocument({
 						{/* Fills on the same rule as section 4: only when the requestor holds
 						    this position, which is the one case the system can name. */}
 						<View style={[S.cell, S.cellMiddle, { width: "25%" }]}>
-							<Text>{nameFor("DEPARTMENT_HEAD")}</Text>
+							<Text>{sectionFiveName}</Text>
 						</View>
 						<View style={[S.cell, S.cellMiddle, { width: "10%" }]}>
 							<Text style={S.bold}>SIGNATURE</Text>
@@ -503,13 +516,13 @@ export function RequestFormPDFDocument({
 							<Text style={S.bold}>DATE</Text>
 						</View>
 						<View style={[S.cell, { width: "25%" }]}>
-							<Text>{dateFor("DEPARTMENT_HEAD")}</Text>
+							<Text>{sectionFiveDate}</Text>
 						</View>
 						<View style={[S.cell, { width: "10%" }]}>
 							<Text style={S.bold}>TIME</Text>
 						</View>
 						<View style={[S.cellLast, { width: "25%" }]}>
-							<Text>{timeFor("DEPARTMENT_HEAD")}</Text>
+							<Text>{sectionFiveTime}</Text>
 						</View>
 					</View>
 				</View>
@@ -561,12 +574,11 @@ export function RequestFormPDFDocument({
 							</View>
 							<View style={S.rowLast}>
 								<View style={[S.cellLast, { padding: 3 }]}>
-									{/* `approverNote` is ONE column printed in three cells - here and
-									    in both Notes cells below. A later stage that overwrites it
-									    changes all three together. */}
+									{/* Each note cell prints its own desk's note, read from the
+									    audit log in `getForPdf`: here the IDO Officer's. */}
 									<Text>
 										<Bold>Reason: </Bold>
-										{request.approverNote ?? ""}
+										{request.idoReason ?? ""}
 									</Text>
 								</View>
 							</View>
@@ -598,7 +610,7 @@ export function RequestFormPDFDocument({
 								<View style={[S.cellLast, { padding: 3 }]}>
 									<Text>
 										<Bold>Notes: </Bold>
-										{request.approverNote ?? ""}
+										{request.idoActionNote ?? ""}
 									</Text>
 								</View>
 							</View>
@@ -669,7 +681,7 @@ export function RequestFormPDFDocument({
 							<Text style={S.bold}>Notes:</Text>
 						</View>
 						<View style={[S.cellLast, { width: "85%" }]}>
-							<Text>{request.approverNote ?? ""}</Text>
+							<Text>{request.finalDirectorNote ?? ""}</Text>
 						</View>
 					</View>
 					<View style={S.row}>

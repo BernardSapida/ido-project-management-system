@@ -1,15 +1,16 @@
-import { AppPageHeader } from "@/components/web-ui";
 import { Card, Separator, Typography } from "@heroui/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppQueryError } from "@/components/project";
+import { AppPageHeader } from "@/components/web-ui";
 import { getDefaultRoute } from "@/config/navigation.config";
 import { seo } from "@/config/seo.config";
 import { ChangePasswordCard } from "@/features/user/components/ChangePasswordCard";
 import { AboutAccount } from "@/features/user-profile/components/AboutAccount";
-import { ProfileForm } from "@/features/user-profile/components/ProfileForm";
+import { ProfileForm, useProfileDetailsForm } from "@/features/user-profile/components/ProfileForm";
 import { ProfileInfoCard } from "@/features/user-profile/components/ProfileInfoCard";
 import { SignatureCard } from "@/features/user-profile/components/SignatureCard";
+import { useUserProfileMutations } from "@/features/user-profile/hooks/use-user-profile-mutations";
 import { useUserProfileQueries } from "@/features/user-profile/hooks/use-user-profile-queries";
 import type { ProfileDetailsValues } from "@/features/user-profile/validations/schema/update-profile.schema";
 
@@ -50,6 +51,7 @@ const NORMAL_HEADER = {
 function ProfilePage() {
 	const navigate = useNavigate();
 	const { profile } = useUserProfileQueries();
+	const { saveDetails } = useUserProfileMutations();
 
 	/**
 	 * Whether this visit STARTED incomplete, captured once.
@@ -68,15 +70,43 @@ function ProfilePage() {
 	const isSetup = startedIncomplete === true;
 
 	const values: ProfileDetailsValues | undefined = record
-		? { name: record.name, position: record.position }
+		? { department: record.department, name: record.name, position: record.position }
 		: undefined;
 
+	const detailsForm = useProfileDetailsForm(record?.role, values);
+
+	/**
+	 * Unsaved details, saved now. True when there was nothing to save or the
+	 * save landed; false when validation or the server refused, so the caller
+	 * stays on the page where the error is showing.
+	 */
+	const saveUnsavedDetails = async (): Promise<boolean> => {
+		if (!detailsForm.formState.isDirty) return true;
+
+		let saved = false;
+
+		await detailsForm.handleSubmit(async (submitted) => {
+			try {
+				await saveDetails(submitted);
+				saved = true;
+			} catch {
+				// Already reported by `saveDetails`.
+			}
+		})();
+
+		return saved;
+	};
+
 	// Only the signature can end setup: `profileComplete` IS "has a signature",
-	// so saving the details alone leaves the user exactly where they were.
-	const handleSignatureSaved = (savedUrl: string | null) => {
-		if (isSetup && record && savedUrl) {
-			navigate({ to: getDefaultRoute(record.role) });
-		}
+	// so saving the details alone leaves the user exactly where they were. The
+	// redirect would throw away anything still unsaved in the details card - a
+	// department picked but never saved silently skipped the Dept. Head - so
+	// those details are saved first, and a failed save keeps the user here.
+	const handleSignatureSaved = async (savedUrl: string | null) => {
+		if (!isSetup || !record || !savedUrl) return;
+		if (!(await saveUnsavedDetails())) return;
+
+		navigate({ to: getDefaultRoute(record.role) });
 	};
 
 	if (profile.isError) {
@@ -113,8 +143,8 @@ function ProfilePage() {
 					<Card.Content className="space-y-8">
 						<ProfileForm
 							email={record?.email}
+							form={detailsForm}
 							role={record?.role}
-							values={values}
 						/>
 
 						{/* One thing at a time: during setup the only question on this page

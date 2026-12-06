@@ -41,7 +41,9 @@ export type RequestMinAggregateOutputType = {
   workScope: string | null
   reference: string | null
   approverNote: string | null
+  department: string | null
   masterStatus: string | null
+  deptHeadStatus: string | null
   idoEvaluationStatus: string | null
   directorReviewStatus: string | null
   idoFinalStatus: string | null
@@ -49,6 +51,8 @@ export type RequestMinAggregateOutputType = {
   completionStatus: string | null
   requestStartAt: Date | null
   requestEndAt: Date | null
+  deptHeadSignatureUrl: string | null
+  deptHeadSignedAt: Date | null
   budgetOfficerSignatureUrl: string | null
   budgetOfficerSignedAt: Date | null
   directorSignatureUrl: string | null
@@ -79,7 +83,9 @@ export type RequestMaxAggregateOutputType = {
   workScope: string | null
   reference: string | null
   approverNote: string | null
+  department: string | null
   masterStatus: string | null
+  deptHeadStatus: string | null
   idoEvaluationStatus: string | null
   directorReviewStatus: string | null
   idoFinalStatus: string | null
@@ -87,6 +93,8 @@ export type RequestMaxAggregateOutputType = {
   completionStatus: string | null
   requestStartAt: Date | null
   requestEndAt: Date | null
+  deptHeadSignatureUrl: string | null
+  deptHeadSignedAt: Date | null
   budgetOfficerSignatureUrl: string | null
   budgetOfficerSignedAt: Date | null
   directorSignatureUrl: string | null
@@ -117,7 +125,9 @@ export type RequestCountAggregateOutputType = {
   workScope: number
   reference: number
   approverNote: number
+  department: number
   masterStatus: number
+  deptHeadStatus: number
   idoEvaluationStatus: number
   directorReviewStatus: number
   idoFinalStatus: number
@@ -125,6 +135,8 @@ export type RequestCountAggregateOutputType = {
   completionStatus: number
   requestStartAt: number
   requestEndAt: number
+  deptHeadSignatureUrl: number
+  deptHeadSignedAt: number
   budgetOfficerSignatureUrl: number
   budgetOfficerSignedAt: number
   directorSignatureUrl: number
@@ -158,7 +170,9 @@ export type RequestMinAggregateInputType = {
   workScope?: true
   reference?: true
   approverNote?: true
+  department?: true
   masterStatus?: true
+  deptHeadStatus?: true
   idoEvaluationStatus?: true
   directorReviewStatus?: true
   idoFinalStatus?: true
@@ -166,6 +180,8 @@ export type RequestMinAggregateInputType = {
   completionStatus?: true
   requestStartAt?: true
   requestEndAt?: true
+  deptHeadSignatureUrl?: true
+  deptHeadSignedAt?: true
   budgetOfficerSignatureUrl?: true
   budgetOfficerSignedAt?: true
   directorSignatureUrl?: true
@@ -196,7 +212,9 @@ export type RequestMaxAggregateInputType = {
   workScope?: true
   reference?: true
   approverNote?: true
+  department?: true
   masterStatus?: true
+  deptHeadStatus?: true
   idoEvaluationStatus?: true
   directorReviewStatus?: true
   idoFinalStatus?: true
@@ -204,6 +222,8 @@ export type RequestMaxAggregateInputType = {
   completionStatus?: true
   requestStartAt?: true
   requestEndAt?: true
+  deptHeadSignatureUrl?: true
+  deptHeadSignedAt?: true
   budgetOfficerSignatureUrl?: true
   budgetOfficerSignedAt?: true
   directorSignatureUrl?: true
@@ -234,7 +254,9 @@ export type RequestCountAggregateInputType = {
   workScope?: true
   reference?: true
   approverNote?: true
+  department?: true
   masterStatus?: true
+  deptHeadStatus?: true
   idoEvaluationStatus?: true
   directorReviewStatus?: true
   idoFinalStatus?: true
@@ -242,6 +264,8 @@ export type RequestCountAggregateInputType = {
   completionStatus?: true
   requestStartAt?: true
   requestEndAt?: true
+  deptHeadSignatureUrl?: true
+  deptHeadSignedAt?: true
   budgetOfficerSignatureUrl?: true
   budgetOfficerSignedAt?: true
   directorSignatureUrl?: true
@@ -346,7 +370,9 @@ export type RequestGroupByOutputType = {
   workScope: string
   reference: string | null
   approverNote: string | null
+  department: string | null
   masterStatus: string
+  deptHeadStatus: string | null
   idoEvaluationStatus: string | null
   directorReviewStatus: string | null
   idoFinalStatus: string | null
@@ -354,6 +380,8 @@ export type RequestGroupByOutputType = {
   completionStatus: string | null
   requestStartAt: Date | null
   requestEndAt: Date | null
+  deptHeadSignatureUrl: string | null
+  deptHeadSignedAt: Date | null
   budgetOfficerSignatureUrl: string | null
   budgetOfficerSignedAt: Date | null
   directorSignatureUrl: string | null
@@ -406,7 +434,9 @@ export type RequestWhereInput = {
   workScope?: Prisma.StringFilter<"Request"> | string
   reference?: Prisma.StringNullableFilter<"Request"> | string | null
   approverNote?: Prisma.StringNullableFilter<"Request"> | string | null
+  department?: Prisma.StringNullableFilter<"Request"> | string | null
   masterStatus?: Prisma.StringFilter<"Request"> | string
+  deptHeadStatus?: Prisma.StringNullableFilter<"Request"> | string | null
   idoEvaluationStatus?: Prisma.StringNullableFilter<"Request"> | string | null
   directorReviewStatus?: Prisma.StringNullableFilter<"Request"> | string | null
   idoFinalStatus?: Prisma.StringNullableFilter<"Request"> | string | null
@@ -414,6 +444,8 @@ export type RequestWhereInput = {
   completionStatus?: Prisma.StringNullableFilter<"Request"> | string | null
   requestStartAt?: Prisma.DateTimeNullableFilter<"Request"> | Date | string | null
   requestEndAt?: Prisma.DateTimeNullableFilter<"Request"> | Date | string | null
+  deptHeadSignatureUrl?: Prisma.StringNullableFilter<"Request"> | string | null
+  deptHeadSignedAt?: Prisma.DateTimeNullableFilter<"Request"> | Date | string | null
   budgetOfficerSignatureUrl?: Prisma.StringNullableFilter<"Request"> | string | null
   budgetOfficerSignedAt?: Prisma.DateTimeNullableFilter<"Request"> | Date | string | null
   directorSignatureUrl?: Prisma.StringNullableFilter<"Request"> | string | null
@@ -449,7 +481,9 @@ export type RequestOrderByWithRelationInput = {
   workScope?: Prisma.SortOrder
   reference?: Prisma.SortOrderInput | Prisma.SortOrder
   approverNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  department?: Prisma.SortOrderInput | Prisma.SortOrder
   masterStatus?: Prisma.SortOrder
+  deptHeadStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   idoEvaluationStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   directorReviewStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   idoFinalStatus?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -457,6 +491,8 @@ export type RequestOrderByWithRelationInput = {
   completionStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   requestStartAt?: Prisma.SortOrderInput | Prisma.SortOrder
   requestEndAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deptHeadSignatureUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  deptHeadSignedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   budgetOfficerSignatureUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   budgetOfficerSignedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   directorSignatureUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -495,7 +531,9 @@ export type RequestWhereUniqueInput = Prisma.AtLeast<{
   workScope?: Prisma.StringFilter<"Request"> | string
   reference?: Prisma.StringNullableFilter<"Request"> | string | null
   approverNote?: Prisma.StringNullableFilter<"Request"> | string | null
+  department?: Prisma.StringNullableFilter<"Request"> | string | null
   masterStatus?: Prisma.StringFilter<"Request"> | string
+  deptHeadStatus?: Prisma.StringNullableFilter<"Request"> | string | null
   idoEvaluationStatus?: Prisma.StringNullableFilter<"Request"> | string | null
   directorReviewStatus?: Prisma.StringNullableFilter<"Request"> | string | null
   idoFinalStatus?: Prisma.StringNullableFilter<"Request"> | string | null
@@ -503,6 +541,8 @@ export type RequestWhereUniqueInput = Prisma.AtLeast<{
   completionStatus?: Prisma.StringNullableFilter<"Request"> | string | null
   requestStartAt?: Prisma.DateTimeNullableFilter<"Request"> | Date | string | null
   requestEndAt?: Prisma.DateTimeNullableFilter<"Request"> | Date | string | null
+  deptHeadSignatureUrl?: Prisma.StringNullableFilter<"Request"> | string | null
+  deptHeadSignedAt?: Prisma.DateTimeNullableFilter<"Request"> | Date | string | null
   budgetOfficerSignatureUrl?: Prisma.StringNullableFilter<"Request"> | string | null
   budgetOfficerSignedAt?: Prisma.DateTimeNullableFilter<"Request"> | Date | string | null
   directorSignatureUrl?: Prisma.StringNullableFilter<"Request"> | string | null
@@ -538,7 +578,9 @@ export type RequestOrderByWithAggregationInput = {
   workScope?: Prisma.SortOrder
   reference?: Prisma.SortOrderInput | Prisma.SortOrder
   approverNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  department?: Prisma.SortOrderInput | Prisma.SortOrder
   masterStatus?: Prisma.SortOrder
+  deptHeadStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   idoEvaluationStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   directorReviewStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   idoFinalStatus?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -546,6 +588,8 @@ export type RequestOrderByWithAggregationInput = {
   completionStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   requestStartAt?: Prisma.SortOrderInput | Prisma.SortOrder
   requestEndAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deptHeadSignatureUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  deptHeadSignedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   budgetOfficerSignatureUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   budgetOfficerSignedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   directorSignatureUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -583,7 +627,9 @@ export type RequestScalarWhereWithAggregatesInput = {
   workScope?: Prisma.StringWithAggregatesFilter<"Request"> | string
   reference?: Prisma.StringNullableWithAggregatesFilter<"Request"> | string | null
   approverNote?: Prisma.StringNullableWithAggregatesFilter<"Request"> | string | null
+  department?: Prisma.StringNullableWithAggregatesFilter<"Request"> | string | null
   masterStatus?: Prisma.StringWithAggregatesFilter<"Request"> | string
+  deptHeadStatus?: Prisma.StringNullableWithAggregatesFilter<"Request"> | string | null
   idoEvaluationStatus?: Prisma.StringNullableWithAggregatesFilter<"Request"> | string | null
   directorReviewStatus?: Prisma.StringNullableWithAggregatesFilter<"Request"> | string | null
   idoFinalStatus?: Prisma.StringNullableWithAggregatesFilter<"Request"> | string | null
@@ -591,6 +637,8 @@ export type RequestScalarWhereWithAggregatesInput = {
   completionStatus?: Prisma.StringNullableWithAggregatesFilter<"Request"> | string | null
   requestStartAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Request"> | Date | string | null
   requestEndAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Request"> | Date | string | null
+  deptHeadSignatureUrl?: Prisma.StringNullableWithAggregatesFilter<"Request"> | string | null
+  deptHeadSignedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Request"> | Date | string | null
   budgetOfficerSignatureUrl?: Prisma.StringNullableWithAggregatesFilter<"Request"> | string | null
   budgetOfficerSignedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Request"> | Date | string | null
   directorSignatureUrl?: Prisma.StringNullableWithAggregatesFilter<"Request"> | string | null
@@ -622,7 +670,9 @@ export type RequestCreateInput = {
   workScope: string
   reference?: string | null
   approverNote?: string | null
+  department?: string | null
   masterStatus?: string
+  deptHeadStatus?: string | null
   idoEvaluationStatus?: string | null
   directorReviewStatus?: string | null
   idoFinalStatus?: string | null
@@ -630,6 +680,8 @@ export type RequestCreateInput = {
   completionStatus?: string | null
   requestStartAt?: Date | string | null
   requestEndAt?: Date | string | null
+  deptHeadSignatureUrl?: string | null
+  deptHeadSignedAt?: Date | string | null
   budgetOfficerSignatureUrl?: string | null
   budgetOfficerSignedAt?: Date | string | null
   directorSignatureUrl?: string | null
@@ -664,7 +716,9 @@ export type RequestUncheckedCreateInput = {
   workScope: string
   reference?: string | null
   approverNote?: string | null
+  department?: string | null
   masterStatus?: string
+  deptHeadStatus?: string | null
   idoEvaluationStatus?: string | null
   directorReviewStatus?: string | null
   idoFinalStatus?: string | null
@@ -672,6 +726,8 @@ export type RequestUncheckedCreateInput = {
   completionStatus?: string | null
   requestStartAt?: Date | string | null
   requestEndAt?: Date | string | null
+  deptHeadSignatureUrl?: string | null
+  deptHeadSignedAt?: Date | string | null
   budgetOfficerSignatureUrl?: string | null
   budgetOfficerSignedAt?: Date | string | null
   directorSignatureUrl?: string | null
@@ -706,7 +762,9 @@ export type RequestUpdateInput = {
   workScope?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approverNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   masterStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  deptHeadStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoEvaluationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   directorReviewStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoFinalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -714,6 +772,8 @@ export type RequestUpdateInput = {
   completionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requestEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deptHeadSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deptHeadSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   budgetOfficerSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetOfficerSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directorSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -748,7 +808,9 @@ export type RequestUncheckedUpdateInput = {
   workScope?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approverNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   masterStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  deptHeadStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoEvaluationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   directorReviewStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoFinalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -756,6 +818,8 @@ export type RequestUncheckedUpdateInput = {
   completionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requestEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deptHeadSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deptHeadSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   budgetOfficerSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetOfficerSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directorSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -790,7 +854,9 @@ export type RequestCreateManyInput = {
   workScope: string
   reference?: string | null
   approverNote?: string | null
+  department?: string | null
   masterStatus?: string
+  deptHeadStatus?: string | null
   idoEvaluationStatus?: string | null
   directorReviewStatus?: string | null
   idoFinalStatus?: string | null
@@ -798,6 +864,8 @@ export type RequestCreateManyInput = {
   completionStatus?: string | null
   requestStartAt?: Date | string | null
   requestEndAt?: Date | string | null
+  deptHeadSignatureUrl?: string | null
+  deptHeadSignedAt?: Date | string | null
   budgetOfficerSignatureUrl?: string | null
   budgetOfficerSignedAt?: Date | string | null
   directorSignatureUrl?: string | null
@@ -829,7 +897,9 @@ export type RequestUpdateManyMutationInput = {
   workScope?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approverNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   masterStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  deptHeadStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoEvaluationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   directorReviewStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoFinalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -837,6 +907,8 @@ export type RequestUpdateManyMutationInput = {
   completionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requestEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deptHeadSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deptHeadSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   budgetOfficerSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetOfficerSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directorSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -867,7 +939,9 @@ export type RequestUncheckedUpdateManyInput = {
   workScope?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approverNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   masterStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  deptHeadStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoEvaluationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   directorReviewStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoFinalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -875,6 +949,8 @@ export type RequestUncheckedUpdateManyInput = {
   completionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requestEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deptHeadSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deptHeadSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   budgetOfficerSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetOfficerSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directorSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -911,7 +987,9 @@ export type RequestCountOrderByAggregateInput = {
   workScope?: Prisma.SortOrder
   reference?: Prisma.SortOrder
   approverNote?: Prisma.SortOrder
+  department?: Prisma.SortOrder
   masterStatus?: Prisma.SortOrder
+  deptHeadStatus?: Prisma.SortOrder
   idoEvaluationStatus?: Prisma.SortOrder
   directorReviewStatus?: Prisma.SortOrder
   idoFinalStatus?: Prisma.SortOrder
@@ -919,6 +997,8 @@ export type RequestCountOrderByAggregateInput = {
   completionStatus?: Prisma.SortOrder
   requestStartAt?: Prisma.SortOrder
   requestEndAt?: Prisma.SortOrder
+  deptHeadSignatureUrl?: Prisma.SortOrder
+  deptHeadSignedAt?: Prisma.SortOrder
   budgetOfficerSignatureUrl?: Prisma.SortOrder
   budgetOfficerSignedAt?: Prisma.SortOrder
   directorSignatureUrl?: Prisma.SortOrder
@@ -950,7 +1030,9 @@ export type RequestMaxOrderByAggregateInput = {
   workScope?: Prisma.SortOrder
   reference?: Prisma.SortOrder
   approverNote?: Prisma.SortOrder
+  department?: Prisma.SortOrder
   masterStatus?: Prisma.SortOrder
+  deptHeadStatus?: Prisma.SortOrder
   idoEvaluationStatus?: Prisma.SortOrder
   directorReviewStatus?: Prisma.SortOrder
   idoFinalStatus?: Prisma.SortOrder
@@ -958,6 +1040,8 @@ export type RequestMaxOrderByAggregateInput = {
   completionStatus?: Prisma.SortOrder
   requestStartAt?: Prisma.SortOrder
   requestEndAt?: Prisma.SortOrder
+  deptHeadSignatureUrl?: Prisma.SortOrder
+  deptHeadSignedAt?: Prisma.SortOrder
   budgetOfficerSignatureUrl?: Prisma.SortOrder
   budgetOfficerSignedAt?: Prisma.SortOrder
   directorSignatureUrl?: Prisma.SortOrder
@@ -988,7 +1072,9 @@ export type RequestMinOrderByAggregateInput = {
   workScope?: Prisma.SortOrder
   reference?: Prisma.SortOrder
   approverNote?: Prisma.SortOrder
+  department?: Prisma.SortOrder
   masterStatus?: Prisma.SortOrder
+  deptHeadStatus?: Prisma.SortOrder
   idoEvaluationStatus?: Prisma.SortOrder
   directorReviewStatus?: Prisma.SortOrder
   idoFinalStatus?: Prisma.SortOrder
@@ -996,6 +1082,8 @@ export type RequestMinOrderByAggregateInput = {
   completionStatus?: Prisma.SortOrder
   requestStartAt?: Prisma.SortOrder
   requestEndAt?: Prisma.SortOrder
+  deptHeadSignatureUrl?: Prisma.SortOrder
+  deptHeadSignedAt?: Prisma.SortOrder
   budgetOfficerSignatureUrl?: Prisma.SortOrder
   budgetOfficerSignedAt?: Prisma.SortOrder
   directorSignatureUrl?: Prisma.SortOrder
@@ -1120,7 +1208,9 @@ export type RequestCreateWithoutCsmInput = {
   workScope: string
   reference?: string | null
   approverNote?: string | null
+  department?: string | null
   masterStatus?: string
+  deptHeadStatus?: string | null
   idoEvaluationStatus?: string | null
   directorReviewStatus?: string | null
   idoFinalStatus?: string | null
@@ -1128,6 +1218,8 @@ export type RequestCreateWithoutCsmInput = {
   completionStatus?: string | null
   requestStartAt?: Date | string | null
   requestEndAt?: Date | string | null
+  deptHeadSignatureUrl?: string | null
+  deptHeadSignedAt?: Date | string | null
   budgetOfficerSignatureUrl?: string | null
   budgetOfficerSignedAt?: Date | string | null
   directorSignatureUrl?: string | null
@@ -1161,7 +1253,9 @@ export type RequestUncheckedCreateWithoutCsmInput = {
   workScope: string
   reference?: string | null
   approverNote?: string | null
+  department?: string | null
   masterStatus?: string
+  deptHeadStatus?: string | null
   idoEvaluationStatus?: string | null
   directorReviewStatus?: string | null
   idoFinalStatus?: string | null
@@ -1169,6 +1263,8 @@ export type RequestUncheckedCreateWithoutCsmInput = {
   completionStatus?: string | null
   requestStartAt?: Date | string | null
   requestEndAt?: Date | string | null
+  deptHeadSignatureUrl?: string | null
+  deptHeadSignedAt?: Date | string | null
   budgetOfficerSignatureUrl?: string | null
   budgetOfficerSignedAt?: Date | string | null
   directorSignatureUrl?: string | null
@@ -1218,7 +1314,9 @@ export type RequestUpdateWithoutCsmInput = {
   workScope?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approverNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   masterStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  deptHeadStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoEvaluationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   directorReviewStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoFinalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1226,6 +1324,8 @@ export type RequestUpdateWithoutCsmInput = {
   completionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requestEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deptHeadSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deptHeadSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   budgetOfficerSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetOfficerSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directorSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1259,7 +1359,9 @@ export type RequestUncheckedUpdateWithoutCsmInput = {
   workScope?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approverNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   masterStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  deptHeadStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoEvaluationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   directorReviewStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoFinalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1267,6 +1369,8 @@ export type RequestUncheckedUpdateWithoutCsmInput = {
   completionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requestEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deptHeadSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deptHeadSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   budgetOfficerSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetOfficerSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directorSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1300,7 +1404,9 @@ export type RequestCreateWithoutAuditLogsInput = {
   workScope: string
   reference?: string | null
   approverNote?: string | null
+  department?: string | null
   masterStatus?: string
+  deptHeadStatus?: string | null
   idoEvaluationStatus?: string | null
   directorReviewStatus?: string | null
   idoFinalStatus?: string | null
@@ -1308,6 +1414,8 @@ export type RequestCreateWithoutAuditLogsInput = {
   completionStatus?: string | null
   requestStartAt?: Date | string | null
   requestEndAt?: Date | string | null
+  deptHeadSignatureUrl?: string | null
+  deptHeadSignedAt?: Date | string | null
   budgetOfficerSignatureUrl?: string | null
   budgetOfficerSignedAt?: Date | string | null
   directorSignatureUrl?: string | null
@@ -1341,7 +1449,9 @@ export type RequestUncheckedCreateWithoutAuditLogsInput = {
   workScope: string
   reference?: string | null
   approverNote?: string | null
+  department?: string | null
   masterStatus?: string
+  deptHeadStatus?: string | null
   idoEvaluationStatus?: string | null
   directorReviewStatus?: string | null
   idoFinalStatus?: string | null
@@ -1349,6 +1459,8 @@ export type RequestUncheckedCreateWithoutAuditLogsInput = {
   completionStatus?: string | null
   requestStartAt?: Date | string | null
   requestEndAt?: Date | string | null
+  deptHeadSignatureUrl?: string | null
+  deptHeadSignedAt?: Date | string | null
   budgetOfficerSignatureUrl?: string | null
   budgetOfficerSignedAt?: Date | string | null
   directorSignatureUrl?: string | null
@@ -1398,7 +1510,9 @@ export type RequestUpdateWithoutAuditLogsInput = {
   workScope?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approverNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   masterStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  deptHeadStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoEvaluationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   directorReviewStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoFinalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1406,6 +1520,8 @@ export type RequestUpdateWithoutAuditLogsInput = {
   completionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requestEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deptHeadSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deptHeadSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   budgetOfficerSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetOfficerSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directorSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1439,7 +1555,9 @@ export type RequestUncheckedUpdateWithoutAuditLogsInput = {
   workScope?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approverNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   masterStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  deptHeadStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoEvaluationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   directorReviewStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoFinalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1447,6 +1565,8 @@ export type RequestUncheckedUpdateWithoutAuditLogsInput = {
   completionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requestEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deptHeadSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deptHeadSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   budgetOfficerSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetOfficerSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directorSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1480,7 +1600,9 @@ export type RequestCreateWithoutCommentsInput = {
   workScope: string
   reference?: string | null
   approverNote?: string | null
+  department?: string | null
   masterStatus?: string
+  deptHeadStatus?: string | null
   idoEvaluationStatus?: string | null
   directorReviewStatus?: string | null
   idoFinalStatus?: string | null
@@ -1488,6 +1610,8 @@ export type RequestCreateWithoutCommentsInput = {
   completionStatus?: string | null
   requestStartAt?: Date | string | null
   requestEndAt?: Date | string | null
+  deptHeadSignatureUrl?: string | null
+  deptHeadSignedAt?: Date | string | null
   budgetOfficerSignatureUrl?: string | null
   budgetOfficerSignedAt?: Date | string | null
   directorSignatureUrl?: string | null
@@ -1521,7 +1645,9 @@ export type RequestUncheckedCreateWithoutCommentsInput = {
   workScope: string
   reference?: string | null
   approverNote?: string | null
+  department?: string | null
   masterStatus?: string
+  deptHeadStatus?: string | null
   idoEvaluationStatus?: string | null
   directorReviewStatus?: string | null
   idoFinalStatus?: string | null
@@ -1529,6 +1655,8 @@ export type RequestUncheckedCreateWithoutCommentsInput = {
   completionStatus?: string | null
   requestStartAt?: Date | string | null
   requestEndAt?: Date | string | null
+  deptHeadSignatureUrl?: string | null
+  deptHeadSignedAt?: Date | string | null
   budgetOfficerSignatureUrl?: string | null
   budgetOfficerSignedAt?: Date | string | null
   directorSignatureUrl?: string | null
@@ -1578,7 +1706,9 @@ export type RequestUpdateWithoutCommentsInput = {
   workScope?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approverNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   masterStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  deptHeadStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoEvaluationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   directorReviewStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoFinalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1586,6 +1716,8 @@ export type RequestUpdateWithoutCommentsInput = {
   completionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requestEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deptHeadSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deptHeadSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   budgetOfficerSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetOfficerSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directorSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1619,7 +1751,9 @@ export type RequestUncheckedUpdateWithoutCommentsInput = {
   workScope?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approverNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   masterStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  deptHeadStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoEvaluationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   directorReviewStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoFinalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1627,6 +1761,8 @@ export type RequestUncheckedUpdateWithoutCommentsInput = {
   completionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requestEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deptHeadSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deptHeadSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   budgetOfficerSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetOfficerSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directorSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1660,7 +1796,9 @@ export type RequestCreateWithoutUserInput = {
   workScope: string
   reference?: string | null
   approverNote?: string | null
+  department?: string | null
   masterStatus?: string
+  deptHeadStatus?: string | null
   idoEvaluationStatus?: string | null
   directorReviewStatus?: string | null
   idoFinalStatus?: string | null
@@ -1668,6 +1806,8 @@ export type RequestCreateWithoutUserInput = {
   completionStatus?: string | null
   requestStartAt?: Date | string | null
   requestEndAt?: Date | string | null
+  deptHeadSignatureUrl?: string | null
+  deptHeadSignedAt?: Date | string | null
   budgetOfficerSignatureUrl?: string | null
   budgetOfficerSignedAt?: Date | string | null
   directorSignatureUrl?: string | null
@@ -1701,7 +1841,9 @@ export type RequestUncheckedCreateWithoutUserInput = {
   workScope: string
   reference?: string | null
   approverNote?: string | null
+  department?: string | null
   masterStatus?: string
+  deptHeadStatus?: string | null
   idoEvaluationStatus?: string | null
   directorReviewStatus?: string | null
   idoFinalStatus?: string | null
@@ -1709,6 +1851,8 @@ export type RequestUncheckedCreateWithoutUserInput = {
   completionStatus?: string | null
   requestStartAt?: Date | string | null
   requestEndAt?: Date | string | null
+  deptHeadSignatureUrl?: string | null
+  deptHeadSignedAt?: Date | string | null
   budgetOfficerSignatureUrl?: string | null
   budgetOfficerSignedAt?: Date | string | null
   directorSignatureUrl?: string | null
@@ -1771,7 +1915,9 @@ export type RequestScalarWhereInput = {
   workScope?: Prisma.StringFilter<"Request"> | string
   reference?: Prisma.StringNullableFilter<"Request"> | string | null
   approverNote?: Prisma.StringNullableFilter<"Request"> | string | null
+  department?: Prisma.StringNullableFilter<"Request"> | string | null
   masterStatus?: Prisma.StringFilter<"Request"> | string
+  deptHeadStatus?: Prisma.StringNullableFilter<"Request"> | string | null
   idoEvaluationStatus?: Prisma.StringNullableFilter<"Request"> | string | null
   directorReviewStatus?: Prisma.StringNullableFilter<"Request"> | string | null
   idoFinalStatus?: Prisma.StringNullableFilter<"Request"> | string | null
@@ -1779,6 +1925,8 @@ export type RequestScalarWhereInput = {
   completionStatus?: Prisma.StringNullableFilter<"Request"> | string | null
   requestStartAt?: Prisma.DateTimeNullableFilter<"Request"> | Date | string | null
   requestEndAt?: Prisma.DateTimeNullableFilter<"Request"> | Date | string | null
+  deptHeadSignatureUrl?: Prisma.StringNullableFilter<"Request"> | string | null
+  deptHeadSignedAt?: Prisma.DateTimeNullableFilter<"Request"> | Date | string | null
   budgetOfficerSignatureUrl?: Prisma.StringNullableFilter<"Request"> | string | null
   budgetOfficerSignedAt?: Prisma.DateTimeNullableFilter<"Request"> | Date | string | null
   directorSignatureUrl?: Prisma.StringNullableFilter<"Request"> | string | null
@@ -1810,7 +1958,9 @@ export type RequestCreateManyUserInput = {
   workScope: string
   reference?: string | null
   approverNote?: string | null
+  department?: string | null
   masterStatus?: string
+  deptHeadStatus?: string | null
   idoEvaluationStatus?: string | null
   directorReviewStatus?: string | null
   idoFinalStatus?: string | null
@@ -1818,6 +1968,8 @@ export type RequestCreateManyUserInput = {
   completionStatus?: string | null
   requestStartAt?: Date | string | null
   requestEndAt?: Date | string | null
+  deptHeadSignatureUrl?: string | null
+  deptHeadSignedAt?: Date | string | null
   budgetOfficerSignatureUrl?: string | null
   budgetOfficerSignedAt?: Date | string | null
   directorSignatureUrl?: string | null
@@ -1848,7 +2000,9 @@ export type RequestUpdateWithoutUserInput = {
   workScope?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approverNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   masterStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  deptHeadStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoEvaluationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   directorReviewStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoFinalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1856,6 +2010,8 @@ export type RequestUpdateWithoutUserInput = {
   completionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requestEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deptHeadSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deptHeadSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   budgetOfficerSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetOfficerSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directorSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1889,7 +2045,9 @@ export type RequestUncheckedUpdateWithoutUserInput = {
   workScope?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approverNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   masterStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  deptHeadStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoEvaluationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   directorReviewStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoFinalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1897,6 +2055,8 @@ export type RequestUncheckedUpdateWithoutUserInput = {
   completionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requestEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deptHeadSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deptHeadSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   budgetOfficerSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetOfficerSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directorSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1930,7 +2090,9 @@ export type RequestUncheckedUpdateManyWithoutUserInput = {
   workScope?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   approverNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   masterStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  deptHeadStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoEvaluationStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   directorReviewStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idoFinalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1938,6 +2100,8 @@ export type RequestUncheckedUpdateManyWithoutUserInput = {
   completionStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requestEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deptHeadSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deptHeadSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   budgetOfficerSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetOfficerSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directorSignatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2008,7 +2172,9 @@ export type RequestSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   workScope?: boolean
   reference?: boolean
   approverNote?: boolean
+  department?: boolean
   masterStatus?: boolean
+  deptHeadStatus?: boolean
   idoEvaluationStatus?: boolean
   directorReviewStatus?: boolean
   idoFinalStatus?: boolean
@@ -2016,6 +2182,8 @@ export type RequestSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   completionStatus?: boolean
   requestStartAt?: boolean
   requestEndAt?: boolean
+  deptHeadSignatureUrl?: boolean
+  deptHeadSignedAt?: boolean
   budgetOfficerSignatureUrl?: boolean
   budgetOfficerSignedAt?: boolean
   directorSignatureUrl?: boolean
@@ -2052,7 +2220,9 @@ export type RequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   workScope?: boolean
   reference?: boolean
   approverNote?: boolean
+  department?: boolean
   masterStatus?: boolean
+  deptHeadStatus?: boolean
   idoEvaluationStatus?: boolean
   directorReviewStatus?: boolean
   idoFinalStatus?: boolean
@@ -2060,6 +2230,8 @@ export type RequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   completionStatus?: boolean
   requestStartAt?: boolean
   requestEndAt?: boolean
+  deptHeadSignatureUrl?: boolean
+  deptHeadSignedAt?: boolean
   budgetOfficerSignatureUrl?: boolean
   budgetOfficerSignedAt?: boolean
   directorSignatureUrl?: boolean
@@ -2092,7 +2264,9 @@ export type RequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   workScope?: boolean
   reference?: boolean
   approverNote?: boolean
+  department?: boolean
   masterStatus?: boolean
+  deptHeadStatus?: boolean
   idoEvaluationStatus?: boolean
   directorReviewStatus?: boolean
   idoFinalStatus?: boolean
@@ -2100,6 +2274,8 @@ export type RequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   completionStatus?: boolean
   requestStartAt?: boolean
   requestEndAt?: boolean
+  deptHeadSignatureUrl?: boolean
+  deptHeadSignedAt?: boolean
   budgetOfficerSignatureUrl?: boolean
   budgetOfficerSignedAt?: boolean
   directorSignatureUrl?: boolean
@@ -2132,7 +2308,9 @@ export type RequestSelectScalar = {
   workScope?: boolean
   reference?: boolean
   approverNote?: boolean
+  department?: boolean
   masterStatus?: boolean
+  deptHeadStatus?: boolean
   idoEvaluationStatus?: boolean
   directorReviewStatus?: boolean
   idoFinalStatus?: boolean
@@ -2140,6 +2318,8 @@ export type RequestSelectScalar = {
   completionStatus?: boolean
   requestStartAt?: boolean
   requestEndAt?: boolean
+  deptHeadSignatureUrl?: boolean
+  deptHeadSignedAt?: boolean
   budgetOfficerSignatureUrl?: boolean
   budgetOfficerSignedAt?: boolean
   directorSignatureUrl?: boolean
@@ -2154,7 +2334,7 @@ export type RequestSelectScalar = {
   updatedAt?: boolean
 }
 
-export type RequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "documentNumber" | "title" | "finalTitle" | "typeOfRequest" | "priority" | "requestedBy" | "position" | "targetOrg" | "responsibleOrg" | "processor" | "details" | "justification" | "workScope" | "reference" | "approverNote" | "masterStatus" | "idoEvaluationStatus" | "directorReviewStatus" | "idoFinalStatus" | "finalDirectorStatus" | "completionStatus" | "requestStartAt" | "requestEndAt" | "budgetOfficerSignatureUrl" | "budgetOfficerSignedAt" | "directorSignatureUrl" | "directorSignedAt" | "idoFinalSignatureUrl" | "idoFinalSignedAt" | "finalDirectorSignatureUrl" | "finalDirectorSignedAt" | "attachments" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["request"]>
+export type RequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "documentNumber" | "title" | "finalTitle" | "typeOfRequest" | "priority" | "requestedBy" | "position" | "targetOrg" | "responsibleOrg" | "processor" | "details" | "justification" | "workScope" | "reference" | "approverNote" | "department" | "masterStatus" | "deptHeadStatus" | "idoEvaluationStatus" | "directorReviewStatus" | "idoFinalStatus" | "finalDirectorStatus" | "completionStatus" | "requestStartAt" | "requestEndAt" | "deptHeadSignatureUrl" | "deptHeadSignedAt" | "budgetOfficerSignatureUrl" | "budgetOfficerSignedAt" | "directorSignatureUrl" | "directorSignedAt" | "idoFinalSignatureUrl" | "idoFinalSignedAt" | "finalDirectorSignatureUrl" | "finalDirectorSignedAt" | "attachments" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["request"]>
 export type RequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Request$auditLogsArgs<ExtArgs>
@@ -2194,7 +2374,13 @@ export type $RequestPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     workScope: string
     reference: string | null
     approverNote: string | null
+    /**
+     * The requestor's department, copied at submit. Set means the request goes
+     * through the Dept. Head before IDO; null means it goes straight to IDO.
+     */
+    department: string | null
     masterStatus: string
+    deptHeadStatus: string | null
     idoEvaluationStatus: string | null
     directorReviewStatus: string | null
     idoFinalStatus: string | null
@@ -2202,6 +2388,8 @@ export type $RequestPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     completionStatus: string | null
     requestStartAt: Date | null
     requestEndAt: Date | null
+    deptHeadSignatureUrl: string | null
+    deptHeadSignedAt: Date | null
     budgetOfficerSignatureUrl: string | null
     budgetOfficerSignedAt: Date | null
     directorSignatureUrl: string | null
@@ -2657,7 +2845,9 @@ export interface RequestFieldRefs {
   readonly workScope: Prisma.FieldRef<"Request", 'String'>
   readonly reference: Prisma.FieldRef<"Request", 'String'>
   readonly approverNote: Prisma.FieldRef<"Request", 'String'>
+  readonly department: Prisma.FieldRef<"Request", 'String'>
   readonly masterStatus: Prisma.FieldRef<"Request", 'String'>
+  readonly deptHeadStatus: Prisma.FieldRef<"Request", 'String'>
   readonly idoEvaluationStatus: Prisma.FieldRef<"Request", 'String'>
   readonly directorReviewStatus: Prisma.FieldRef<"Request", 'String'>
   readonly idoFinalStatus: Prisma.FieldRef<"Request", 'String'>
@@ -2665,6 +2855,8 @@ export interface RequestFieldRefs {
   readonly completionStatus: Prisma.FieldRef<"Request", 'String'>
   readonly requestStartAt: Prisma.FieldRef<"Request", 'DateTime'>
   readonly requestEndAt: Prisma.FieldRef<"Request", 'DateTime'>
+  readonly deptHeadSignatureUrl: Prisma.FieldRef<"Request", 'String'>
+  readonly deptHeadSignedAt: Prisma.FieldRef<"Request", 'DateTime'>
   readonly budgetOfficerSignatureUrl: Prisma.FieldRef<"Request", 'String'>
   readonly budgetOfficerSignedAt: Prisma.FieldRef<"Request", 'DateTime'>
   readonly directorSignatureUrl: Prisma.FieldRef<"Request", 'String'>

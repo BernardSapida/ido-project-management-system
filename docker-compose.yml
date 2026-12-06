@@ -37,6 +37,7 @@ services:
     build:
       args:
         VITE_BASE_URL: http://${SERVER_IP:?set SERVER_IP in .env.docker}:4000
+        VITE_CSM_FORM_URL: ${CSM_FORM_URL:-}
       context: .
     image: ipms-app
     command: ["sh", "docker/setup.sh"]

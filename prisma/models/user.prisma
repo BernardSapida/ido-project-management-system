@@ -5,6 +5,7 @@ enum Role {
   IDO_CHAIRPERSON
   DIRECTOR
   BUDGET_OFFICER
+  DEPT_HEAD
 }
 
 enum STATUS {
@@ -20,6 +21,9 @@ model User {
   lastname        String
   role            Role     @default(USER)
   position        String?
+  /// Optional. A requestor with a department is routed to the Dept. Head
+  /// before IDO; one without goes straight to IDO.
+  department      String?
   signatureUrl    String?
   profileComplete Boolean  @default(false)
   email           String   @unique

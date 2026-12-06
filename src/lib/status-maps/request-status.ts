@@ -1,4 +1,3 @@
-import type { ChipTone } from "@/components/web-ui";
 import {
 	CalendarClock,
 	CheckCircle2,
@@ -10,10 +9,13 @@ import {
 	Search,
 	Send,
 	ShieldCheck,
+	SkipForward,
 	Undo2,
+	UserCheck,
 	Wallet,
 	XCircle,
 } from "lucide-react";
+import type { ChipTone } from "@/components/web-ui";
 
 /**
  * One name and one colour per status, read by every chip in the app - the table,
@@ -35,13 +37,17 @@ export interface StatusMapEntry {
 export const masterStatusMap: Record<string, StatusMapEntry> = {
 	DRAFT: { icon: FileText, label: "Draft", tone: "default" },
 	SUBMITTED: { icon: Send, label: "Submitted", tone: "accent" },
-	RETURNED: { icon: Undo2, label: "Returned by IDO", tone: "warning" },
+	UNDER_DEPT_HEAD_REVIEW: { icon: UserCheck, label: "Dept. Head Review", tone: "warning" },
+	// "Returned", not "Returned by IDO": the Dept. Head can return a request too.
+	// Who returned it is in the notice on the request and in its activity.
+	RETURNED: { icon: Undo2, label: "Returned", tone: "warning" },
 	UNDER_IDO_REVIEW: { icon: Search, label: "IDO Review", tone: "warning" },
 	UNDER_DIRECTOR_REVIEW: { icon: Gavel, label: "Director Review", tone: "warning" },
 	UNDER_IDO_FINAL_REVIEW: { icon: ClipboardCheck, label: "IDO Final Review", tone: "warning" },
 	UNDER_FINAL_DIRECTOR_REVIEW: { icon: Gavel, label: "Final Review", tone: "warning" },
 	APPROVED: { icon: CheckCircle2, label: "Approved", tone: "success" },
 	FOR_NEXT_YEAR_PPMP: { icon: CalendarClock, label: "For Next Year PPMP", tone: "accent" },
+	DEPT_HEAD_REJECTED: { icon: XCircle, label: "Dept. Head Rejected", tone: "danger" },
 	REJECTED_BY_IDO: { icon: XCircle, label: "Rejected by IDO", tone: "danger" },
 	BUDGET_OFFICER_REJECTED: { icon: XCircle, label: "Budget Rejected", tone: "danger" },
 	DIRECTOR_REJECTED: { icon: XCircle, label: "Director Rejected", tone: "danger" },
@@ -74,12 +80,17 @@ export const idoEvaluationStatusMap: Record<string, StatusMapEntry> = {
  * review desks currently holds it.
  */
 export const FILTER_OPTIONS = [
-	{ label: "Draft", value: "DRAFT" },
-	{ label: "Returned by IDO", value: "RETURNED" },
-	{ label: "Under Review", value: "PENDING" },
-	{ label: "Approved", value: "APPROVED" },
-	{ label: "Rejected", value: "REJECTED" },
+	// The four groups the summary cards filter by, first, in card order.
+	{ label: "Needs Your Action", value: "NEEDS_ACTION" },
+	{ label: "In Review", value: "PENDING" },
 	{ label: "Completed", value: "COMPLETED" },
+	{ label: "Not Approved", value: "NOT_APPROVED" },
+	// Then the single statuses inside them, for a narrower look.
+	{ label: "Draft", value: "DRAFT" },
+	{ label: "Returned", value: "RETURNED" },
+	{ label: "Approved (CSM pending)", value: "APPROVED" },
+	{ label: "Rejected", value: "REJECTED" },
+	{ label: "For Next Year PPMP", value: "FOR_NEXT_YEAR_PPMP" },
 ];
 
 /**
@@ -91,6 +102,7 @@ export const FILTER_OPTIONS = [
  */
 export const PENDING_STATUSES = [
 	"SUBMITTED",
+	"UNDER_DEPT_HEAD_REVIEW",
 	"UNDER_IDO_REVIEW",
 	"UNDER_DIRECTOR_REVIEW",
 	"UNDER_IDO_FINAL_REVIEW",
@@ -99,6 +111,7 @@ export const PENDING_STATUSES = [
 
 /** The five terminal noes. Which desk said it does not change what it means. */
 export const REJECTED_STATUSES = [
+	"DEPT_HEAD_REJECTED",
 	"REJECTED_BY_IDO",
 	"BUDGET_OFFICER_REJECTED",
 	"DIRECTOR_REJECTED",
@@ -157,7 +170,15 @@ export function isEditableStatus(masterStatus?: string | null): boolean {
  * server guard and the read-only branch of the review page both read it, so the
  * button and the gate cannot disagree about which request is actionable.
  */
-export const IDO_ACTIONABLE_STATUSES = ["SUBMITTED", "UNDER_IDO_REVIEW"] as const;
+export const IDO_ACTIONABLE_STATUSES = ["SUBMITTED", "UNDER_IDO_REVIEW", "UNDER_DEPT_HEAD_REVIEW"] as const;
+
+/*
+ * `UNDER_DEPT_HEAD_REVIEW` is in that list on purpose: the Dept. Head step is
+ * optional the way the budget step is. IDO may act before the Dept. Head has,
+ * and doing so closes the Dept. Head step as `DEPT_HEAD_SKIPPED` - the same
+ * shape as the Director approving past an open budget review.
+ */
+export const DEPT_HEAD_SKIPPED_STATUS = "DEPT_HEAD_SKIPPED";
 
 /** `undefined`/`null` is NOT actionable - unlike `isEditableStatus`, which treats
  *  an absent status as the create page. A request with no status is not one an
@@ -168,8 +189,20 @@ export function isIdoActionableStatus(masterStatus?: string | null): boolean {
 	return (IDO_ACTIONABLE_STATUSES as readonly string[]).includes(masterStatus);
 }
 
+/*
+ * The four requestor summary cards. Every master status is in exactly one of
+ * them, so the four always add up to the requestor's total.
+ */
+
+/** Waiting on the requestor: a draft to send, a return to fix, or an approved
+ *  request whose CSM is still to be answered. */
+export const NEEDS_ACTION_STATUSES = ["DRAFT", "RETURNED", "APPROVED"] as const;
+
+/** Stopped without approval: any rejection, or deferred to next year. */
+export const NOT_APPROVED_STATUSES = [...REJECTED_STATUSES, "FOR_NEXT_YEAR_PPMP"] as const;
+
 /**
- * The two `FILTER_OPTIONS` values that are not a literal status, and what each
+ * The `FILTER_OPTIONS` values that are not a literal status, and what each
  * expands to.
  *
  * This is the single place that expansion is written down, and both halves of
@@ -182,9 +215,30 @@ export function isIdoActionableStatus(masterStatus?: string | null): boolean {
  * `APPROVED`, `RETURNED` and `COMPLETED` need no entry.
  */
 export const STATUS_GROUPS: Record<string, readonly string[]> = {
+	NEEDS_ACTION: NEEDS_ACTION_STATUSES,
+	NOT_APPROVED: NOT_APPROVED_STATUSES,
 	PENDING: PENDING_STATUSES,
 	REJECTED: REJECTED_STATUSES,
 };
+
+/* -------------------------------------------------------------------------- */
+/* The Dept. Head stage                                                        */
+
+/** What the Dept. Head decided. Set only on requests filed with a department. */
+export const deptHeadStatusMap: Record<string, StatusMapEntry> = {
+	UNDER_DEPT_HEAD_REVIEW: { icon: UserCheck, label: "Dept. Head Review", tone: "warning" },
+	DEPT_HEAD_APPROVED: { icon: CheckCircle2, label: "Approved by Dept. Head", tone: "success" },
+	DEPT_HEAD_RETURNED: { icon: Undo2, label: "Returned by Dept. Head", tone: "warning" },
+	DEPT_HEAD_REJECTED: { icon: XCircle, label: "Dept. Head Rejected", tone: "danger" },
+	DEPT_HEAD_SKIPPED: { icon: SkipForward, label: "Skipped - IDO acted first", tone: "default" },
+};
+
+/** The one `deptHeadStatus` the Dept. Head may act on. */
+export const DEPT_HEAD_ACTIONABLE_STATUS = "UNDER_DEPT_HEAD_REVIEW";
+
+export function isDeptHeadActionableStatus(deptHeadStatus?: string | null): boolean {
+	return deptHeadStatus === DEPT_HEAD_ACTIONABLE_STATUS;
+}
 
 /**
  * The `directorReviewStatus` column - the sub-stage `masterStatus` deliberately

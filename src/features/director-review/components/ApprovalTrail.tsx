@@ -100,6 +100,7 @@ export function ApprovalTrail({ request }: ApprovalTrailProps) {
 		<AppCard
 			data-cy="approval-trail"
 			description="What the desks before you have decided. None of it is yours to change."
+			descriptionLines="none"
 			headingLevel={2}
 			title="Approval trail"
 		>

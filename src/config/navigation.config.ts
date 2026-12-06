@@ -7,7 +7,7 @@ import {
 	type NavGroup as UiNavGroup,
 	type NavItem as UiNavItem,
 } from "@/components/web-ui";
-import { FileText, LayoutDashboard, Star, UserCircle, Users } from "lucide-react";
+import { FileText, LayoutDashboard, UserCircle, Users } from "lucide-react";
 import type { UserRole } from "@/utils/config";
 
 // --- Types ---
@@ -42,7 +42,7 @@ export const navigationItems: NavItem[] = [
 		title: "Dashboard",
 		description: "Review and process requests",
 		icon: LayoutDashboard,
-		roles: ["IDO_OFFICER", "IDO_CHAIRPERSON", "BUDGET_OFFICER", "DIRECTOR"],
+		roles: ["DEPT_HEAD", "IDO_OFFICER", "IDO_CHAIRPERSON", "BUDGET_OFFICER", "DIRECTOR"],
 	},
 	{
 		href: "/admin",
@@ -50,17 +50,9 @@ export const navigationItems: NavItem[] = [
 		description: "Manage user accounts",
 		icon: Users,
 		roles: ["ADMIN"],
-		// `exact`, now that /admin has a second page under it. Without it the
-		// prefix test lights Accounts up on /admin/csm as well, and two items are
-		// active at once - which tells the reader neither of them is where they are.
+		// `exact`, so Accounts is not also lit up on any page added under /admin -
+		// two active items tell the reader neither of them is where they are.
 		exact: true,
-	},
-	{
-		href: "/admin/csm",
-		title: "Satisfaction",
-		description: "What requestors said about how their requests were handled",
-		icon: Star,
-		roles: ["ADMIN"],
 	},
 ];
 
@@ -91,6 +83,7 @@ const DEFAULT_ROUTES: Record<UserRole, string> = {
 	IDO_CHAIRPERSON: "/staff/dashboard",
 	BUDGET_OFFICER: "/staff/dashboard",
 	DIRECTOR: "/staff/dashboard",
+	DEPT_HEAD: "/staff/dashboard",
 };
 
 export const getDefaultRoute = (role: UserRole): string => DEFAULT_ROUTES[role];
@@ -123,6 +116,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
 	IDO_CHAIRPERSON: "IDO Chairperson",
 	BUDGET_OFFICER: "Budget Officer",
 	DIRECTOR: "Campus Director",
+	DEPT_HEAD: "Dept. Head",
 };
 
 export const getRoleLabel = (role: UserRole): string => ROLE_LABELS[role];

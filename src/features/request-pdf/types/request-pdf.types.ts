@@ -32,12 +32,24 @@
  * anyway, and a string is the shape that survives being handed to a lazy chunk.
  */
 export type RequestPdfData = {
-	approverNote: string | null;
+	/** The Dept. Head who approved, once they have. Null otherwise. */
+	deptHeadName: string | null;
+	deptHeadSignatureUrl: string | null;
+	deptHeadSignedAt: string | null;
 	details: string;
 	documentNumber: string | null;
+	/** The IDO Chairperson's note on their final review (only a rejection takes
+	 *  one). Printed in the ACTION column's Notes cell. */
+	idoActionNote: string | null;
+	/** The IDO Officer's note on their decision: recommend, return, reject or
+	 *  defer. Printed in the Reason cell under RECOMMENDATION BY IDO. */
+	idoReason: string | null;
 	/** Who gave the final approval, for the name cell beside their signature.
 	 *  Redacted with the signatures, and `null` on a form nobody has signed. */
 	finalDirectorName: string | null;
+	/** The Campus Director's note on their final decision (only a rejection takes
+	 *  one). Printed in the Campus Director's Notes cell. */
+	finalDirectorNote: string | null;
 	finalDirectorSignatureUrl: string | null;
 	finalDirectorSignedAt: string | null;
 	finalDirectorStatus: string | null;
@@ -87,6 +99,7 @@ export type RequestPdfData = {
  * cell, and the rest of the document still prints.
  */
 export type SignaturesBase64 = {
+	deptHeadSignatureBase64: string | null;
 	finalDirectorSignatureBase64: string | null;
 	idoFinalSignatureBase64: string | null;
 	requestorSignatureBase64: string | null;

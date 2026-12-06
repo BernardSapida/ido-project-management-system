@@ -1,7 +1,7 @@
-import { AppButton, AppInputGroup, AppReadOnlyField, AppSelect } from "@/components/web-ui";
 import { Typography } from "@heroui/react";
 import { useMemo } from "react";
-import { POSITION_OPTIONS } from "@/features/request-form/lib/request-options";
+import { AppButton, AppInputGroup, AppReadOnlyField, AppSelect } from "@/components/web-ui";
+import { DEPARTMENT_OPTIONS, POSITION_OPTIONS } from "@/features/request-form/lib/request-options";
 import { useUserProfileMutations } from "@/features/user-profile/hooks/use-user-profile-mutations";
 import {
 	createProfileDetailsSchema,
@@ -12,10 +12,33 @@ import { useAppForm } from "@/hooks/use-app-form";
 interface ProfileFormProps {
 	/** Immutable — it is the auth identity, so it is shown, not edited. */
 	email?: string;
-	/** Decides whether `position` is required. See the schema. */
+	/** From `useProfileDetailsForm`, owned by the page so the signature save can
+	 *  commit unsaved details before setup redirects away. */
+	form: ProfileDetailsForm;
+	/** Decides whether `position` is required and whether the department select
+	 *  shows (requestors only). */
 	role?: string;
-	/** The saved record. `undefined` until the query resolves. */
-	values?: ProfileDetailsValues;
+}
+
+export type ProfileDetailsForm = ReturnType<typeof useProfileDetailsForm>;
+
+/**
+ * The details form, created by the page rather than inside `ProfileForm`.
+ *
+ * During setup, saving the signature redirects to the dashboard. A department
+ * picked but not yet saved here would be thrown away by that redirect, so the
+ * page needs the form to save it first.
+ */
+export function useProfileDetailsForm(role: string | undefined, values: ProfileDetailsValues | undefined) {
+	// Rebuilt only when the role does. The schema is a different object for a
+	// USER than for staff, and swapping it on every render would re-run the
+	// resolver against a new instance each keystroke.
+	const schema = useMemo(() => createProfileDetailsSchema(role), [role]);
+
+	return useAppForm<ProfileDetailsValues>(schema, {
+		defaultValues: { department: null, name: "", position: null },
+		values,
+	});
 }
 
 /**
@@ -28,23 +51,15 @@ interface ProfileFormProps {
  * signature has its own card and its own Save now; these two fields have this
  * one, and neither can commit the other's work.
  */
-export function ProfileForm({ email, role, values }: ProfileFormProps) {
+export function ProfileForm({ email, form, role }: ProfileFormProps) {
 	const { isSavingDetails, saveDetails } = useUserProfileMutations();
-
-	// Rebuilt only when the role does. The schema is a different object for a
-	// USER than for staff, and swapping it on every render would re-run the
-	// resolver against a new instance each keystroke.
-	const schema = useMemo(() => createProfileDetailsSchema(role), [role]);
 
 	const {
 		control,
 		formState: { isDirty },
 		handleSubmit,
 		reset,
-	} = useAppForm<ProfileDetailsValues>(schema, {
-		defaultValues: { name: "", position: null },
-		values,
-	});
+	} = form;
 
 	const onSubmit = async (submitted: ProfileDetailsValues) => {
 		try {
@@ -90,6 +105,20 @@ export function ProfileForm({ email, role, values }: ProfileFormProps) {
 				name="position"
 				placeholder="Select position"
 			/>
+
+			{/* Requestors only. Optional: with a department, a request goes to the
+			    Dept. Head before IDO; with none, straight to IDO. */}
+			{role === "USER" ? (
+				<AppSelect
+					control={control}
+					data-cy="profile-department"
+					description="Optional. With a department, your requests go to your Dept. Head for approval before IDO."
+					items={DEPARTMENT_OPTIONS}
+					label="Department"
+					name="department"
+					placeholder="No department"
+				/>
+			) : null}
 
 			<div className="flex flex-wrap items-center justify-end gap-3 pt-2">
 				{isDirty ? (

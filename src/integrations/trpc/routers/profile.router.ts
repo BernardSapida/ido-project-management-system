@@ -15,6 +15,7 @@ export const profileRouter = {
 		return await prisma.user.findUniqueOrThrow({
 			where: { id: ctx.user.id },
 			select: {
+				department: true,
 				email: true,
 				firstname: true,
 				id: true,
@@ -79,12 +80,15 @@ export const profileRouter = {
 		const user = await prisma.user.update({
 			where: { id: existing.id },
 			data: {
+				// Only when sent: the signature save leaves the key out and must not clear it.
+				...(input.department === undefined ? {} : { department: input.department ?? null }),
 				name: input.name,
 				position: nextPosition,
 				signatureUrl: nextSignature,
 				profileComplete: Boolean(nextSignature),
 			},
 			select: {
+				department: true,
 				id: true,
 				name: true,
 				position: true,

@@ -1,6 +1,12 @@
-import { AppAlert } from "@/components/web-ui";
-import { useNavigate } from "@tanstack/react-router";
-import { ClipboardCheck } from "lucide-react";
+import { AppButton, AppCard } from "@/components/web-ui";
+import { Typography } from "@heroui/react";
+import { CircleCheckBig, ClipboardCheck, ExternalLink } from "lucide-react";
+import { env } from "@/env";
+import { useUserCsmMutations } from "@/features/csm/hooks/use-user-csm-mutations";
+
+/** The office's printed CSM poster - the same QR code that hangs at the counter.
+ *  Served from `public/`, so replacing the file replaces it here too. */
+const CSM_QR_IMAGE = "/images/tup-csm-qr.jpg";
 
 interface CsmPromptBannerProps {
 	/** The request's own `completionStatus`. The banner decides from it. */
@@ -9,42 +15,84 @@ interface CsmPromptBannerProps {
 }
 
 /**
- * The last thing a requestor is asked for: the satisfaction form.
+ * The last thing a requestor is asked for: the Client Satisfaction Measurement.
  *
- * It renders only while `completionStatus` is `CSM_PENDING`, so a caller may
- * mount it unconditionally. WHO may see it is the page's decision - the owner
- * and nobody else - and that is a display rule, not a gate: the CSM route and
- * every one of its procedures check ownership themselves (spec 015), because a
- * banner a staff reader cannot see is still a URL they can type.
+ * The form is EXTERNAL. The requestor scans the QR code or opens the link in a
+ * new tab, answers it there, and comes back to press "I've answered the form",
+ * which completes the request. This app never sees the answers and cannot check
+ * that they were given - the confirmation is the requestor's word.
  *
- * `AppAlert`'s own `action` rather than an `AppButton` beside it. The banner has
- * one thing to ask for and the component already lays that out and wears the
- * status gradient; a second button placed next to it is a second primary on a
- * screen that is meant to have one.
+ * Renders only while `completionStatus` is `CSM_PENDING`, so a caller may mount
+ * it unconditionally. Showing it to the owner alone is the page's display rule;
+ * `csm.confirmAnswered` checks ownership itself.
  */
 export function CsmPromptBanner({ completionStatus, requestId }: CsmPromptBannerProps) {
-	const navigate = useNavigate();
+	const { confirmAnswered, isConfirming } = useUserCsmMutations(requestId);
 
 	if (completionStatus !== "CSM_PENDING") return null;
 
 	return (
-		<AppAlert
-			action={{
-				label: "Fill out the form",
-				/*
-				 * A typed navigation now that spec 015 has put the route in the tree. It
-				 * was an `href` until then, because a `to` cannot name a route that does
-				 * not exist yet. The destination checks ownership itself and redirects
-				 * back here if the request has no satisfaction record - so this banner
-				 * being hidden for a non-owner is a display rule, never the gate.
-				 */
-				onPress: () => void navigate({ params: { requestId }, to: "/requests/$requestId/csm" }),
-			}}
+		<AppCard
 			data-cy="csm-prompt"
-			description="Tell us how it went. The satisfaction form is the last step and it takes a minute."
+			description="One last step: tell the office how it went. Answer the satisfaction form, then come back and confirm."
+			descriptionLines="none"
+			headingLevel={2}
 			icon={ClipboardCheck}
-			status="success"
 			title="Your request has been approved"
-		/>
+		>
+			<div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
+				<img
+					alt="Client Satisfaction Measurement QR code for the Infrastructure Development Office"
+					className="w-60 shrink-0 rounded-lg border border-border bg-white"
+					data-cy="csm-qr"
+					src={CSM_QR_IMAGE}
+				/>
+
+				<div className="flex w-full flex-col gap-4">
+					<ol className="flex list-decimal flex-col gap-1 pl-5">
+						<li>
+							<Typography type="body-sm">Scan the QR code with your phone, or press Open form.</Typography>
+						</li>
+						<li>
+							<Typography type="body-sm">Answer the Client Satisfaction Measurement form.</Typography>
+						</li>
+						<li>
+							<Typography type="body-sm">Come back here and confirm you have answered it.</Typography>
+						</li>
+					</ol>
+
+					<div className="flex flex-col gap-2 sm:flex-row">
+						<AppButton
+							data-cy="csm-open-form"
+							icon={ExternalLink}
+							onPress={() => {
+								window.open(env.VITE_CSM_FORM_URL, "_blank", "noopener,noreferrer");
+							}}
+							variant="secondary"
+						>
+							Open form
+						</AppButton>
+
+						<AppButton
+							data-cy="csm-confirm"
+							icon={CircleCheckBig}
+							isDisabled={isConfirming}
+							isPending={isConfirming}
+							onPress={() => void confirmAnswered()}
+							variant="primary"
+						>
+							{isConfirming ? "Completing..." : "I've answered the form"}
+						</AppButton>
+					</div>
+
+					<Typography
+						color="muted"
+						type="body-xs"
+					>
+						Confirming marks this request complete. The signed form stays available afterwards.
+					</Typography>
+				</div>
+			</div>
+		</AppCard>
 	);
 }

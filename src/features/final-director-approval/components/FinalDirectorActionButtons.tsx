@@ -184,6 +184,7 @@ export function FinalDirectorActionButtons({
 			<AppCard
 				data-cy="final-director-actions"
 				description="This is the last approval. Both outcomes end the request for good."
+				descriptionLines="none"
 				headingLevel={2}
 				title="Your decision"
 			>

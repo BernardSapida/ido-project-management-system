@@ -59,6 +59,7 @@ export function IdoDecisionSummary({
 		<AppCard
 			data-cy="ido-decision-summary"
 			description="What the IDO decided before this request reached your desk. None of it is yours to change."
+			descriptionLines="none"
 			headingLevel={2}
 			title="IDO decision"
 		>

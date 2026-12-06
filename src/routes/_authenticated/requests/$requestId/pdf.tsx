@@ -118,6 +118,7 @@ function RequestPdfPage() {
 	 */
 	const unloadableSignatures = [
 		{ base64: signatures?.requestorSignatureBase64, label: "the requestor's", url: request?.requestorSignatureUrl },
+		{ base64: signatures?.deptHeadSignatureBase64, label: "the Dept. Head's", url: request?.deptHeadSignatureUrl },
 		{ base64: signatures?.idoFinalSignatureBase64, label: "the IDO Chairperson's", url: request?.idoFinalSignatureUrl },
 		{
 			base64: signatures?.finalDirectorSignatureBase64,

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEPARTMENT_VALUES } from "@/features/request-form/lib/request-options";
 import { storedImageUrl } from "@/lib/pending-uploads";
 
 /**
@@ -45,6 +46,9 @@ const nameField = z.string().min(1, "Full name is required").max(255, "Name is t
  * wrong.
  */
 const baseDetailsSchema = z.object({
+	/** Optional. A department routes the requestor's requests through the Dept.
+	 *  Head first. The select holds `NO_DEPARTMENT` for "None"; it is sent as null. */
+	department: z.string().nullish(),
 	name: nameField,
 	position: z.string().nullish(),
 });
@@ -73,6 +77,8 @@ export function createProfileDetailsSchema(role?: string): z.ZodType<ProfileDeta
  * the same way.
  */
 export const updateProfileInputSchema = z.object({
+	/** Absent leaves it as it is; null clears it. */
+	department: z.enum(DEPARTMENT_VALUES).nullish(),
 	name: nameField,
 	position: z.string().nullish(),
 	signatureUrl: storedImageUrl.nullish(),

@@ -56,6 +56,7 @@ export function IdoFinalApproverForm({ control, currentFinalTitle, isReadOnly }:
 					? "The title this request was signed off under."
 					: "The only thing this stage may change. Everything else is fixed once a request leaves the requestor."
 			}
+			descriptionLines="none"
 			headingLevel={2}
 			title="Final title"
 		>

@@ -142,6 +142,7 @@ function DirectorReviewPage() {
 			<RequestForm
 				canSubmit={false}
 				defaultValues={toRequestFormValues(request)}
+				deptHeadStatus={request.deptHeadStatus}
 				documentNumber={request.documentNumber}
 				forceReadOnly
 				idoEvaluationStatus={request.idoEvaluationStatus}
@@ -172,6 +173,7 @@ function DirectorReviewPage() {
 
 			<AppCard
 				description="Every step this request has been through."
+				descriptionLines="none"
 				headingLevel={2}
 				title="Activity"
 			>

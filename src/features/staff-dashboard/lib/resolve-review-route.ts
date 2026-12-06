@@ -47,6 +47,9 @@ export function resolveReviewRoute(role: UserRole, request: StageOf): string {
 	const base = `/requests/${request.id}`;
 
 	switch (role) {
+		case "DEPT_HEAD":
+			// One stage, one destination, like the budget desk.
+			return `${base}/dept-head-review`;
 		case "BUDGET_OFFICER":
 			// One stage, one destination. A budget officer never sees anything else.
 			return `${base}/budget-review`;

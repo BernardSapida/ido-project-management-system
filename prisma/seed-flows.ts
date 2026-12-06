@@ -46,6 +46,7 @@ export interface FlowActor {
 export interface FlowActors {
 	budgetOfficer: FlowActor;
 	chairperson: FlowActor;
+	deptHead: FlowActor;
 	director: FlowActor;
 	idoOfficer: FlowActor;
 	requestor: FlowActor;
@@ -56,6 +57,9 @@ type Stage =
 	| "budgetRejected"
 	| "csmSubmitted"
 	| "deferred"
+	| "deptHeadApproved"
+	| "deptHeadRejected"
+	| "deptHeadReturned"
 	| "directorApproved"
 	| "directorRejected"
 	| "finalApproved"
@@ -65,7 +69,8 @@ type Stage =
 	| "recommended"
 	| "rejectedByIdo"
 	| "returned"
-	| "submitted";
+	| "submitted"
+	| "submittedToDeptHead";
 
 interface StageResult {
 	/** The audit entry it leaves. `null` only where the real mutation leaves none. */
@@ -77,6 +82,7 @@ interface StageResult {
 interface StageContext {
 	actors: FlowActors;
 	at: Date;
+	department: string | null;
 	documentNumber: string | null;
 	finalTitle: string | null;
 	note: string | null;
@@ -95,6 +101,41 @@ const STAGE_WRITERS: Record<Stage, (ctx: StageContext) => StageResult> = {
 	submitted: ({ actors, documentNumber }) => ({
 		audit: { action: "SUBMITTED", actorId: actors.requestor.id, note: null, toStatus: "SUBMITTED" },
 		data: { documentNumber, idoEvaluationStatus: null, masterStatus: "SUBMITTED" },
+	}),
+
+	/*
+	 * The same submit, by a requestor with a department: it goes to the Dept. Head
+	 * first, and the department is copied onto the request, as `request.submit` does.
+	 */
+	submittedToDeptHead: ({ actors, department, documentNumber }) => ({
+		audit: { action: "SUBMITTED", actorId: actors.requestor.id, note: null, toStatus: "UNDER_DEPT_HEAD_REVIEW" },
+		data: {
+			department,
+			deptHeadStatus: "UNDER_DEPT_HEAD_REVIEW",
+			documentNumber,
+			idoEvaluationStatus: null,
+			masterStatus: "UNDER_DEPT_HEAD_REVIEW",
+		},
+	}),
+
+	deptHeadApproved: ({ actors, at }) => ({
+		audit: { action: "APPROVED_BY_DEPT_HEAD", actorId: actors.deptHead.id, note: null, toStatus: "SUBMITTED" },
+		data: {
+			deptHeadSignatureUrl: actors.deptHead.signatureUrl,
+			deptHeadSignedAt: at,
+			deptHeadStatus: "DEPT_HEAD_APPROVED",
+			masterStatus: "SUBMITTED",
+		},
+	}),
+
+	deptHeadReturned: ({ actors, note }) => ({
+		audit: { action: "RETURNED_BY_DEPT_HEAD", actorId: actors.deptHead.id, note, toStatus: "RETURNED" },
+		data: { deptHeadStatus: "DEPT_HEAD_RETURNED", masterStatus: "RETURNED" },
+	}),
+
+	deptHeadRejected: ({ actors, note }) => ({
+		audit: { action: "REJECTED_BY_DEPT_HEAD", actorId: actors.deptHead.id, note, toStatus: "DEPT_HEAD_REJECTED" },
+		data: { deptHeadStatus: "DEPT_HEAD_REJECTED", masterStatus: "DEPT_HEAD_REJECTED" },
 	}),
 
 	returned: ({ actors, note }) => ({
@@ -223,7 +264,7 @@ const STAGE_WRITERS: Record<Stage, (ctx: StageContext) => StageResult> = {
 		data: { finalDirectorStatus: "FINAL_REJECTED", masterStatus: "FINAL_REJECTED" },
 	}),
 
-	/* No audit entry, because `csm.submit` writes none. A seeded timeline richer
+	/* No audit entry, because `csm.confirmAnswered` writes none. A seeded timeline richer
 	 * than the real one would have you demo a history the app cannot produce. */
 	csmSubmitted: () => ({
 		audit: null,
@@ -232,9 +273,8 @@ const STAGE_WRITERS: Record<Stage, (ctx: StageContext) => StageResult> = {
 };
 
 interface Fixture {
-	csmComment?: string;
-	/** The rating the requestor left, for the one fixture past its CSM. */
-	csmRating?: number;
+	/** Set for a request filed by a requestor with a department. */
+	department?: string;
 	details: string;
 	finalTitle?: string;
 	/** Which flow doc and which path. The seeder prints these as a walkthrough. */
@@ -268,7 +308,7 @@ const FIXTURES: Fixture[] = [
 			"The corridor between rooms 201 and 214 has visible peeling on both walls and has not been repainted since 2021.",
 		flow: "01 happy path (steps 5-6) - open it and press Submit",
 		id: "flow-01-draft",
-		justification: "OPERATIONAL_NEED",
+		justification: "MAINTENANCE",
 		priority: "LOW",
 		through: [],
 		title: "Repainting of the College of Engineering corridor",
@@ -279,7 +319,7 @@ const FIXTURES: Fixture[] = [
 		details: "Evening intramurals are being played under four working fixtures out of twelve.",
 		flow: "01 A / 02 A - Returned by IDO. Open it, read the note, fix it and submit again",
 		id: "flow-01-a-returned",
-		justification: "OPERATIONAL_NEED",
+		justification: "MAINTENANCE",
 		notes: {
 			returned:
 				"Please attach the electrical load computation and a quotation from at least two suppliers, then submit again.",
@@ -294,7 +334,7 @@ const FIXTURES: Fixture[] = [
 		details: "Request for six laptop units to replace the desktops in the publication office.",
 		flow: "01 B / 02 B - Rejected by IDO. Terminal; the requestor files a new one",
 		id: "flow-01-b-rejected-ido",
-		justification: "NEW_FUNCTIONALITY",
+		justification: "UNDER_PPMP",
 		notes: {
 			rejectedByIdo:
 				"Equipment procurement is not an infrastructure request and does not go through IDO. Please file this with the Supply Office instead.",
@@ -309,7 +349,7 @@ const FIXTURES: Fixture[] = [
 		details: "Students crossing from the main gate to the Science Building have no cover for roughly 70 metres.",
 		flow: "01 C / 02 C - For Next Year PPMP. Valid, but unbudgeted this year",
 		id: "flow-01-c-next-year-ppmp",
-		justification: "OPERATIONAL_NEED",
+		justification: "MAINTENANCE",
 		notes: {
 			deferred:
 				"Valid and supported, but there is no allocation left for new construction this year. Carried to next year's PPMP.",
@@ -324,7 +364,7 @@ const FIXTURES: Fixture[] = [
 		details: "Three of the six cubicles are out of service and the exhaust has failed on the ground floor.",
 		flow: "02 happy path - in the IDO Review Queue. Recommend it (or try Return / Reject / Defer)",
 		id: "flow-02-submitted",
-		justification: "COMPLIANCE",
+		justification: "REPAIR",
 		priority: "HIGH",
 		through: ["submitted"],
 		title: "Rehabilitation of the Old Library comfort rooms",
@@ -335,7 +375,7 @@ const FIXTURES: Fixture[] = [
 		details: "About 40 metres of the north perimeter fence is down after the last typhoon.",
 		flow: "02 happy path (spare) - a second one, so an alternate can be demonstrated live",
 		id: "flow-02-submitted-spare",
-		justification: "COMPLIANCE",
+		justification: "REPAIR",
 		priority: "MEDIUM",
 		through: ["submitted"],
 		title: "Repair of the perimeter fence along the north boundary",
@@ -347,7 +387,7 @@ const FIXTURES: Fixture[] = [
 		finalTitle: "Renovation of the Guidance Office (Phase 1)",
 		flow: "03 happy path - in the Budget Review Queue. Approve it",
 		id: "flow-03-budget-review",
-		justification: "OPERATIONAL_NEED",
+		justification: "MAINTENANCE",
 		notes: { recommended: RECOMMEND_NOTE },
 		priority: "MEDIUM",
 		reference: "CDP-2026-014",
@@ -361,7 +401,7 @@ const FIXTURES: Fixture[] = [
 		finalTitle: "Air-conditioning for the Faculty Lounge",
 		flow: "03 A / 01 D - Budget Rejected. Terminal",
 		id: "flow-03-a-budget-rejected",
-		justification: "OPERATIONAL_NEED",
+		justification: "MAINTENANCE",
 		notes: {
 			budgetRejected: "No allocation under the current PPMP for comfort-related installations. Refile next cycle.",
 			recommended: RECOMMEND_NOTE,
@@ -378,7 +418,7 @@ const FIXTURES: Fixture[] = [
 		finalTitle: "Rehabilitation of the Engineering Laboratory drainage",
 		flow: "04 happy path - Budget has signed; in the Director Review Queue. Approve it",
 		id: "flow-04-director-review",
-		justification: "COMPLIANCE",
+		justification: "REPAIR",
 		notes: { recommended: RECOMMEND_NOTE },
 		priority: "HIGH",
 		reference: "CDP-2026-008",
@@ -392,7 +432,7 @@ const FIXTURES: Fixture[] = [
 		finalTitle: "Conversion of the storage room into a study lounge",
 		flow: "04 A / 01 D - Director Rejected. Terminal",
 		id: "flow-04-a-director-rejected",
-		justification: "NEW_FUNCTIONALITY",
+		justification: "UNDER_PPMP",
 		notes: {
 			directorRejected: "The room is committed to records storage until the new archive building is turned over.",
 			recommended: RECOMMEND_NOTE,
@@ -409,7 +449,7 @@ const FIXTURES: Fixture[] = [
 		finalTitle: "Roof replacement at the Home Economics Building",
 		flow: "05 happy path - in the Final Review Queue. Sign in as the Chairperson and Approve & Sign",
 		id: "flow-05-ido-final-review",
-		justification: "COMPLIANCE",
+		justification: "REPAIR",
 		notes: { recommended: RECOMMEND_NOTE },
 		priority: "HIGH",
 		reference: "CDP-2026-003",
@@ -423,7 +463,7 @@ const FIXTURES: Fixture[] = [
 		finalTitle: "Expansion of the motorpool parking area",
 		flow: "05 A / 01 D - IDO Final Rejected. Terminal",
 		id: "flow-05-a-ido-final-rejected",
-		justification: "OPERATIONAL_NEED",
+		justification: "MAINTENANCE",
 		notes: {
 			idoFinalRejected: "The proposed area overlaps the right of way reserved in the approved campus master plan.",
 			recommended: RECOMMEND_NOTE,
@@ -440,7 +480,7 @@ const FIXTURES: Fixture[] = [
 		finalTitle: "Upgrading of the campus water distribution line",
 		flow: "06 happy path - in the Final Director Approval Queue. Approve & Sign to create the CSM",
 		id: "flow-06-final-approval",
-		justification: "OPERATIONAL_NEED",
+		justification: "MAINTENANCE",
 		notes: { recommended: RECOMMEND_NOTE },
 		priority: "HIGH",
 		reference: "CDP-2026-001",
@@ -454,7 +494,7 @@ const FIXTURES: Fixture[] = [
 		finalTitle: "Installation of a decorative arch at the main gate",
 		flow: "06 A / 01 D - Director Final Rejected. Terminal, and the last word on the request",
 		id: "flow-06-a-final-rejected",
-		justification: "OTHER",
+		justification: "EMERGENCY_URGENT",
 		notes: {
 			finalRejected: "Deferred indefinitely. Funds are being redirected to the drainage works approved this quarter.",
 			recommended: RECOMMEND_NOTE,
@@ -469,9 +509,9 @@ const FIXTURES: Fixture[] = [
 	{
 		details: "The second-floor panel trips daily and the wiring predates the 2009 extension.",
 		finalTitle: "Rewiring of the Administration Building second floor",
-		flow: "07 happy path - Approved with CSM Pending. Sign in as the requestor and submit the CSM",
+		flow: "07 happy path - Approved with CSM Pending. Sign in as the requestor, answer the CSM and confirm it",
 		id: "flow-07-csm-pending",
-		justification: "COMPLIANCE",
+		justification: "REPAIR",
 		notes: { recommended: RECOMMEND_NOTE },
 		priority: "HIGH",
 		reference: "CDP-2026-002",
@@ -481,18 +521,19 @@ const FIXTURES: Fixture[] = [
 		workScope: "Replacement of branch circuits, a new panel board and re-certification of the second floor.",
 	},
 	{
-		csmComment: "Work was finished ahead of schedule and the section was reopened before the intramurals.",
-		csmRating: 5,
+		department: "ENGINEERING",
 		details: "Two sections of the wooden bleachers have given way and have been cordoned off since March.",
 		finalTitle: "Repair of the Gymnasium bleachers",
 		flow: "07 finished - Completed, with all four signatures. Open the PDF",
 		id: "flow-07-completed",
-		justification: "COMPLIANCE",
+		justification: "REPAIR",
 		notes: { recommended: RECOMMEND_NOTE },
 		priority: "MEDIUM",
 		reference: "CDP-2026-006",
+		// Filed with a department, so its printed form shows the Dept. Head box signed.
 		through: [
-			"submitted",
+			"submittedToDeptHead",
+			"deptHeadApproved",
 			"recommended",
 			"budgetApproved",
 			"directorApproved",
@@ -503,6 +544,44 @@ const FIXTURES: Fixture[] = [
 		title: "Repair of the Gymnasium bleachers",
 		typeOfRequest: "MINOR_REPAIR",
 		workScope: "Replacement of the framing and planking on two bleacher sections, with anti-slip finishing.",
+	},
+	{
+		department: "ENGINEERING",
+		details: "The drafting room lights flicker and two of the six fixtures no longer turn on.",
+		flow: "08 happy path - waiting on the Dept. Head. Sign in as head@gmail.com and Approve (or Return / Reject), or let IDO act first to skip it",
+		id: "flow-08-dept-head",
+		justification: "MAINTENANCE",
+		priority: "MEDIUM",
+		through: ["submittedToDeptHead"],
+		title: "Replacement of lighting fixtures in the Engineering drafting room",
+		typeOfRequest: "MINOR_REPAIR",
+		workScope: "Replacement of six ceiling fixtures and their ballasts with LED panels.",
+	},
+	{
+		department: "ENGINEERING",
+		details: "The faculty room door no longer latches and the frame has warped.",
+		flow: "08 A - Returned by the Dept. Head. Sign in as the requestor, read the note, fix it and submit again",
+		id: "flow-08-a-dept-head-returned",
+		justification: "REPAIR",
+		notes: { deptHeadReturned: "Please attach a photo of the door and say which room it is." },
+		priority: "LOW",
+		through: ["submittedToDeptHead", "deptHeadReturned"],
+		title: "Repair of the faculty room door",
+		typeOfRequest: "MINOR_REPAIR",
+		workScope: "Re-hanging the door and replacing the frame and latch.",
+	},
+	{
+		department: "ENGINEERING",
+		details: "A second covered walkway between the Engineering building and the canteen.",
+		flow: "08 B - Rejected by the Dept. Head. Terminal",
+		id: "flow-08-b-dept-head-rejected",
+		justification: "UNDER_PPMP",
+		notes: { deptHeadRejected: "The existing walkway already covers this route. Not a department priority." },
+		priority: "LOW",
+		through: ["submittedToDeptHead", "deptHeadRejected"],
+		title: "Construction of a second covered walkway",
+		typeOfRequest: "NEW_CONSTRUCTION",
+		workScope: "A 40-metre covered walkway with lighting.",
 	},
 ];
 
@@ -548,7 +627,7 @@ export async function seedFlows(prisma: PrismaClient, actors: FlowActors): Promi
 	for (const fixture of FIXTURES) {
 		// A number is issued at SUBMIT, so a fixture that never left DRAFT has none -
 		// which is exactly what `request.submit` would leave.
-		const hasNumber = fixture.through.includes("submitted");
+		const hasNumber = fixture.through.includes("submitted") || fixture.through.includes("submittedToDeptHead");
 		const documentNumber = hasNumber ? `${year}-${String(++sequence).padStart(4, "0")}` : null;
 
 		await writeFixture(prisma, fixture, actors, documentNumber, filedAt);
@@ -610,6 +689,7 @@ async function writeFixture(
 		const { audit, data: patch } = STAGE_WRITERS[stage]({
 			actors,
 			at,
+			department: fixture.department ?? null,
 			documentNumber,
 			finalTitle: fixture.finalTitle ?? null,
 			note: fixture.notes?.[stage] ?? null,
@@ -637,12 +717,9 @@ async function writeFixture(
 
 		await prisma.csm.create({
 			data: {
-				comment: submitted ? (fixture.csmComment ?? null) : null,
 				createdAt: csmCreatedAt,
-				rating: submitted ? (fixture.csmRating ?? null) : null,
 				requestId: fixture.id,
-				// Null until the requestor answers - it is the flag `csm.submit` reads,
-				// never the presence of a rating.
+				// Null until the requestor confirms they answered the external form.
 				submittedAt: submitted ? at : null,
 				updatedAt: at,
 			},

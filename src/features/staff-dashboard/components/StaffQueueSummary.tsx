@@ -24,6 +24,7 @@ interface StaffQueueSummaryProps {
 const WAITING_ICONS: Record<UserRole, LucideIcon> = {
 	ADMIN: Search,
 	BUDGET_OFFICER: Gavel,
+	DEPT_HEAD: Gavel,
 	DIRECTOR: Gavel,
 	IDO_CHAIRPERSON: Search,
 	IDO_OFFICER: Search,

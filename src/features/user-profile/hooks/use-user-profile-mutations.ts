@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CircleAlert, PenLine, UserCheck } from "lucide-react";
 import { useCallback } from "react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { isDepartment } from "@/features/request-form/lib/request-options";
 import type { ProfileDetailsValues } from "@/features/user-profile/validations/schema/update-profile.schema";
 import { useTRPC } from "@/integrations/trpc/react";
 import { pendingUrlsIn, withUploadedUrls } from "@/lib/pending-uploads";
@@ -72,7 +73,12 @@ export function useUserProfileMutations() {
 		async (values: ProfileDetailsValues): Promise<void> => {
 			try {
 				// No `signatureUrl` key at all — see the note above.
-				await updateDetails.mutateAsync({ name: values.name, position: values.position });
+				await updateDetails.mutateAsync({
+					// "None" in the select, or nothing chosen, clears it.
+					department: isDepartment(values.department) ? values.department : null,
+					name: values.name,
+					position: values.position,
+				});
 			} catch (error) {
 				AppToast.error("Failed to save your details. Please try again.", {
 					description: reason(error, "Nothing was saved — your changes are still on this page."),
@@ -85,7 +91,7 @@ export function useUserProfileMutations() {
 			await settle();
 
 			AppToast.success("Details saved.", {
-				description: "Your name and position are up to date.",
+				description: "Your name, position and department are up to date.",
 				icon: UserCheck,
 			});
 		},

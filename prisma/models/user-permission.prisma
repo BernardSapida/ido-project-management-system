@@ -6,6 +6,7 @@ enum Action {
   APPROVE_BUDGET
   APPROVE_DIRECTOR
   SUBMIT_CSM
+  APPROVE_DEPT_HEAD
 }
 
 /// A per-user grant of one Action. Role decides the DEFAULTS; this table is the

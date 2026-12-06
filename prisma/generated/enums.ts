@@ -16,7 +16,8 @@ export const Action = {
   REVIEW_REQUEST: 'REVIEW_REQUEST',
   APPROVE_BUDGET: 'APPROVE_BUDGET',
   APPROVE_DIRECTOR: 'APPROVE_DIRECTOR',
-  SUBMIT_CSM: 'SUBMIT_CSM'
+  SUBMIT_CSM: 'SUBMIT_CSM',
+  APPROVE_DEPT_HEAD: 'APPROVE_DEPT_HEAD'
 } as const
 
 export type Action = (typeof Action)[keyof typeof Action]
@@ -28,7 +29,8 @@ export const Role = {
   IDO_OFFICER: 'IDO_OFFICER',
   IDO_CHAIRPERSON: 'IDO_CHAIRPERSON',
   DIRECTOR: 'DIRECTOR',
-  BUDGET_OFFICER: 'BUDGET_OFFICER'
+  BUDGET_OFFICER: 'BUDGET_OFFICER',
+  DEPT_HEAD: 'DEPT_HEAD'
 } as const
 
 export type Role = (typeof Role)[keyof typeof Role]

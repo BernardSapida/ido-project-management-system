@@ -37,11 +37,9 @@ import { Route as ApiDevToggleMaintenanceRouteImport } from './routes/api/dev/to
 import { Route as ApiFilesSplatRouteImport } from './routes/api/files/$'
 import { Route as ApiPusherAuthRouteImport } from './routes/api/pusher/auth'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
-import { Route as AuthenticatedAdminCsmIndexRouteImport } from './routes/_authenticated/admin/csm/index'
-import { Route as AuthenticatedAdminCsmCsmIdRouteImport } from './routes/_authenticated/admin/csm/$csmId'
 import { Route as AuthenticatedRequestsRequestIdIndexRouteImport } from './routes/_authenticated/requests/$requestId/index'
 import { Route as AuthenticatedRequestsRequestIdBudgetReviewRouteImport } from './routes/_authenticated/requests/$requestId/budget-review'
-import { Route as AuthenticatedRequestsRequestIdCsmRouteImport } from './routes/_authenticated/requests/$requestId/csm'
+import { Route as AuthenticatedRequestsRequestIdDeptHeadReviewRouteImport } from './routes/_authenticated/requests/$requestId/dept-head-review'
 import { Route as AuthenticatedRequestsRequestIdDirectorReviewRouteImport } from './routes/_authenticated/requests/$requestId/director-review'
 import { Route as AuthenticatedRequestsRequestIdEditRouteImport } from './routes/_authenticated/requests/$requestId/edit'
 import { Route as AuthenticatedRequestsRequestIdFinalDirectorApprovalRouteImport } from './routes/_authenticated/requests/$requestId/final-director-approval'
@@ -192,18 +190,6 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   path: '/api/trpc/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminCsmIndexRoute =
-  AuthenticatedAdminCsmIndexRouteImport.update({
-    id: '/csm/',
-    path: '/csm/',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
-const AuthenticatedAdminCsmCsmIdRoute =
-  AuthenticatedAdminCsmCsmIdRouteImport.update({
-    id: '/csm/$csmId',
-    path: '/csm/$csmId',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
 const AuthenticatedRequestsRequestIdIndexRoute =
   AuthenticatedRequestsRequestIdIndexRouteImport.update({
     id: '/requests/$requestId/',
@@ -216,10 +202,10 @@ const AuthenticatedRequestsRequestIdBudgetReviewRoute =
     path: '/requests/$requestId/budget-review',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const AuthenticatedRequestsRequestIdCsmRoute =
-  AuthenticatedRequestsRequestIdCsmRouteImport.update({
-    id: '/requests/$requestId/csm',
-    path: '/requests/$requestId/csm',
+const AuthenticatedRequestsRequestIdDeptHeadReviewRoute =
+  AuthenticatedRequestsRequestIdDeptHeadReviewRouteImport.update({
+    id: '/requests/$requestId/dept-head-review',
+    path: '/requests/$requestId/dept-head-review',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedRequestsRequestIdDirectorReviewRoute =
@@ -299,9 +285,8 @@ export interface FileRoutesByFullPath {
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/requests/': typeof AuthenticatedRequestsIndexRoute
-  '/admin/csm/$csmId': typeof AuthenticatedAdminCsmCsmIdRoute
   '/requests/$requestId/budget-review': typeof AuthenticatedRequestsRequestIdBudgetReviewRoute
-  '/requests/$requestId/csm': typeof AuthenticatedRequestsRequestIdCsmRoute
+  '/requests/$requestId/dept-head-review': typeof AuthenticatedRequestsRequestIdDeptHeadReviewRoute
   '/requests/$requestId/director-review': typeof AuthenticatedRequestsRequestIdDirectorReviewRoute
   '/requests/$requestId/edit': typeof AuthenticatedRequestsRequestIdEditRoute
   '/requests/$requestId/final-director-approval': typeof AuthenticatedRequestsRequestIdFinalDirectorApprovalRoute
@@ -309,7 +294,6 @@ export interface FileRoutesByFullPath {
   '/requests/$requestId/pdf': typeof AuthenticatedRequestsRequestIdPdfRoute
   '/requests/$requestId/review': typeof AuthenticatedRequestsRequestIdReviewRoute
   '/requests/pdf/demo': typeof AuthenticatedRequestsPdfDemoRoute
-  '/admin/csm/': typeof AuthenticatedAdminCsmIndexRoute
   '/requests/$requestId/': typeof AuthenticatedRequestsRequestIdIndexRoute
   '/staff/dashboard/': typeof AuthenticatedStaffDashboardIndexRoute
 }
@@ -340,9 +324,8 @@ export interface FileRoutesByTo {
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/requests': typeof AuthenticatedRequestsIndexRoute
-  '/admin/csm/$csmId': typeof AuthenticatedAdminCsmCsmIdRoute
   '/requests/$requestId/budget-review': typeof AuthenticatedRequestsRequestIdBudgetReviewRoute
-  '/requests/$requestId/csm': typeof AuthenticatedRequestsRequestIdCsmRoute
+  '/requests/$requestId/dept-head-review': typeof AuthenticatedRequestsRequestIdDeptHeadReviewRoute
   '/requests/$requestId/director-review': typeof AuthenticatedRequestsRequestIdDirectorReviewRoute
   '/requests/$requestId/edit': typeof AuthenticatedRequestsRequestIdEditRoute
   '/requests/$requestId/final-director-approval': typeof AuthenticatedRequestsRequestIdFinalDirectorApprovalRoute
@@ -350,7 +333,6 @@ export interface FileRoutesByTo {
   '/requests/$requestId/pdf': typeof AuthenticatedRequestsRequestIdPdfRoute
   '/requests/$requestId/review': typeof AuthenticatedRequestsRequestIdReviewRoute
   '/requests/pdf/demo': typeof AuthenticatedRequestsPdfDemoRoute
-  '/admin/csm': typeof AuthenticatedAdminCsmIndexRoute
   '/requests/$requestId': typeof AuthenticatedRequestsRequestIdIndexRoute
   '/staff/dashboard': typeof AuthenticatedStaffDashboardIndexRoute
 }
@@ -384,9 +366,8 @@ export interface FileRoutesById {
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/requests/': typeof AuthenticatedRequestsIndexRoute
-  '/_authenticated/admin/csm/$csmId': typeof AuthenticatedAdminCsmCsmIdRoute
   '/_authenticated/requests/$requestId/budget-review': typeof AuthenticatedRequestsRequestIdBudgetReviewRoute
-  '/_authenticated/requests/$requestId/csm': typeof AuthenticatedRequestsRequestIdCsmRoute
+  '/_authenticated/requests/$requestId/dept-head-review': typeof AuthenticatedRequestsRequestIdDeptHeadReviewRoute
   '/_authenticated/requests/$requestId/director-review': typeof AuthenticatedRequestsRequestIdDirectorReviewRoute
   '/_authenticated/requests/$requestId/edit': typeof AuthenticatedRequestsRequestIdEditRoute
   '/_authenticated/requests/$requestId/final-director-approval': typeof AuthenticatedRequestsRequestIdFinalDirectorApprovalRoute
@@ -394,7 +375,6 @@ export interface FileRoutesById {
   '/_authenticated/requests/$requestId/pdf': typeof AuthenticatedRequestsRequestIdPdfRoute
   '/_authenticated/requests/$requestId/review': typeof AuthenticatedRequestsRequestIdReviewRoute
   '/_authenticated/requests/pdf/demo': typeof AuthenticatedRequestsPdfDemoRoute
-  '/_authenticated/admin/csm/': typeof AuthenticatedAdminCsmIndexRoute
   '/_authenticated/requests/$requestId/': typeof AuthenticatedRequestsRequestIdIndexRoute
   '/_authenticated/staff/dashboard/': typeof AuthenticatedStaffDashboardIndexRoute
 }
@@ -428,9 +408,8 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/admin/'
     | '/requests/'
-    | '/admin/csm/$csmId'
     | '/requests/$requestId/budget-review'
-    | '/requests/$requestId/csm'
+    | '/requests/$requestId/dept-head-review'
     | '/requests/$requestId/director-review'
     | '/requests/$requestId/edit'
     | '/requests/$requestId/final-director-approval'
@@ -438,7 +417,6 @@ export interface FileRouteTypes {
     | '/requests/$requestId/pdf'
     | '/requests/$requestId/review'
     | '/requests/pdf/demo'
-    | '/admin/csm/'
     | '/requests/$requestId/'
     | '/staff/dashboard/'
   fileRoutesByTo: FileRoutesByTo
@@ -469,9 +447,8 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/admin'
     | '/requests'
-    | '/admin/csm/$csmId'
     | '/requests/$requestId/budget-review'
-    | '/requests/$requestId/csm'
+    | '/requests/$requestId/dept-head-review'
     | '/requests/$requestId/director-review'
     | '/requests/$requestId/edit'
     | '/requests/$requestId/final-director-approval'
@@ -479,7 +456,6 @@ export interface FileRouteTypes {
     | '/requests/$requestId/pdf'
     | '/requests/$requestId/review'
     | '/requests/pdf/demo'
-    | '/admin/csm'
     | '/requests/$requestId'
     | '/staff/dashboard'
   id:
@@ -512,9 +488,8 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/_authenticated/admin/'
     | '/_authenticated/requests/'
-    | '/_authenticated/admin/csm/$csmId'
     | '/_authenticated/requests/$requestId/budget-review'
-    | '/_authenticated/requests/$requestId/csm'
+    | '/_authenticated/requests/$requestId/dept-head-review'
     | '/_authenticated/requests/$requestId/director-review'
     | '/_authenticated/requests/$requestId/edit'
     | '/_authenticated/requests/$requestId/final-director-approval'
@@ -522,7 +497,6 @@ export interface FileRouteTypes {
     | '/_authenticated/requests/$requestId/pdf'
     | '/_authenticated/requests/$requestId/review'
     | '/_authenticated/requests/pdf/demo'
-    | '/_authenticated/admin/csm/'
     | '/_authenticated/requests/$requestId/'
     | '/_authenticated/staff/dashboard/'
   fileRoutesById: FileRoutesById
@@ -750,20 +724,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTrpcSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin/csm/': {
-      id: '/_authenticated/admin/csm/'
-      path: '/csm'
-      fullPath: '/admin/csm/'
-      preLoaderRoute: typeof AuthenticatedAdminCsmIndexRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/csm/$csmId': {
-      id: '/_authenticated/admin/csm/$csmId'
-      path: '/csm/$csmId'
-      fullPath: '/admin/csm/$csmId'
-      preLoaderRoute: typeof AuthenticatedAdminCsmCsmIdRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
     '/_authenticated/requests/$requestId/': {
       id: '/_authenticated/requests/$requestId/'
       path: '/requests/$requestId'
@@ -778,11 +738,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRequestsRequestIdBudgetReviewRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/requests/$requestId/csm': {
-      id: '/_authenticated/requests/$requestId/csm'
-      path: '/requests/$requestId/csm'
-      fullPath: '/requests/$requestId/csm'
-      preLoaderRoute: typeof AuthenticatedRequestsRequestIdCsmRouteImport
+    '/_authenticated/requests/$requestId/dept-head-review': {
+      id: '/_authenticated/requests/$requestId/dept-head-review'
+      path: '/requests/$requestId/dept-head-review'
+      fullPath: '/requests/$requestId/dept-head-review'
+      preLoaderRoute: typeof AuthenticatedRequestsRequestIdDeptHeadReviewRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/requests/$requestId/director-review': {
@@ -846,14 +806,10 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
-  AuthenticatedAdminCsmCsmIdRoute: typeof AuthenticatedAdminCsmCsmIdRoute
-  AuthenticatedAdminCsmIndexRoute: typeof AuthenticatedAdminCsmIndexRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
-  AuthenticatedAdminCsmCsmIdRoute: AuthenticatedAdminCsmCsmIdRoute,
-  AuthenticatedAdminCsmIndexRoute: AuthenticatedAdminCsmIndexRoute,
 }
 
 const AuthenticatedAdminRouteWithChildren =
@@ -866,7 +822,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedRequestsNewRoute: typeof AuthenticatedRequestsNewRoute
   AuthenticatedRequestsIndexRoute: typeof AuthenticatedRequestsIndexRoute
   AuthenticatedRequestsRequestIdBudgetReviewRoute: typeof AuthenticatedRequestsRequestIdBudgetReviewRoute
-  AuthenticatedRequestsRequestIdCsmRoute: typeof AuthenticatedRequestsRequestIdCsmRoute
+  AuthenticatedRequestsRequestIdDeptHeadReviewRoute: typeof AuthenticatedRequestsRequestIdDeptHeadReviewRoute
   AuthenticatedRequestsRequestIdDirectorReviewRoute: typeof AuthenticatedRequestsRequestIdDirectorReviewRoute
   AuthenticatedRequestsRequestIdEditRoute: typeof AuthenticatedRequestsRequestIdEditRoute
   AuthenticatedRequestsRequestIdFinalDirectorApprovalRoute: typeof AuthenticatedRequestsRequestIdFinalDirectorApprovalRoute
@@ -886,8 +842,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedRequestsIndexRoute: AuthenticatedRequestsIndexRoute,
   AuthenticatedRequestsRequestIdBudgetReviewRoute:
     AuthenticatedRequestsRequestIdBudgetReviewRoute,
-  AuthenticatedRequestsRequestIdCsmRoute:
-    AuthenticatedRequestsRequestIdCsmRoute,
+  AuthenticatedRequestsRequestIdDeptHeadReviewRoute:
+    AuthenticatedRequestsRequestIdDeptHeadReviewRoute,
   AuthenticatedRequestsRequestIdDirectorReviewRoute:
     AuthenticatedRequestsRequestIdDirectorReviewRoute,
   AuthenticatedRequestsRequestIdEditRoute:

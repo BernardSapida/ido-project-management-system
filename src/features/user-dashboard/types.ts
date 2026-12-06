@@ -16,19 +16,20 @@ export interface RequestRow {
 	typeOfRequest: string;
 }
 
-/** The four counters. See `request.mySummary` for why they do not add up. */
+/** The four counters. Every status is in exactly one, so they add up to the
+ *  requestor's total - see `request.mySummary`. */
 export interface RequestSummary {
-	approved: number;
-	pending: number;
-	rejected: number;
-	total: number;
+	completed: number;
+	inReview: number;
+	needsAction: number;
+	notApproved: number;
 }
 
 /**
  * What the counter tiles put in the URL's `status`.
  *
- * `null` is the Total tile - no filter at all - and the three others are values
+ * `null` is no filter at all (no tile pressed), and the four others are values
  * `FILTER_OPTIONS` also offers, so a press on a tile and a pick in the dropdown
  * are the same edit to the same piece of state.
  */
-export type StatusGroupKey = "APPROVED" | "PENDING" | "REJECTED" | null;
+export type StatusGroupKey = "COMPLETED" | "NEEDS_ACTION" | "NOT_APPROVED" | "PENDING" | null;

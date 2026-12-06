@@ -56,7 +56,18 @@ export interface AuditActionEntry {
  */
 export const auditActionMap: Record<string, AuditActionEntry> = {
 	CREATED: { label: "created this request", timelineType: "created" },
-	SUBMITTED: { label: "submitted it to IDO", timelineType: "updated" },
+	SUBMITTED: { label: "submitted it", timelineType: "updated" },
+	APPROVED_BY_DEPT_HEAD: { label: "approved it as Dept. Head", timelineType: "created" },
+	RETURNED_BY_DEPT_HEAD: {
+		label: "returned it for changes as Dept. Head",
+		negative: "return",
+		timelineType: "updated",
+	},
+	REJECTED_BY_DEPT_HEAD: {
+		label: "rejected it at the Dept. Head stage",
+		negative: "rejection",
+		timelineType: "deleted",
+	},
 	RECOMMENDED_BY_IDO: { label: "recommended it for review", timelineType: "created" },
 	RETURNED_TO_REQUESTOR: { label: "returned it for changes", negative: "return", timelineType: "updated" },
 	REJECTED_BY_IDO: { label: "rejected it at the IDO stage", negative: "rejection", timelineType: "deleted" },

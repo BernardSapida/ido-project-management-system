@@ -15,11 +15,15 @@ model Request {
   workScope                 String
   reference                 String?
   approverNote              String?
+  /// The requestor's department, copied at submit. Set means the request goes
+  /// through the Dept. Head before IDO; null means it goes straight to IDO.
+  department                String?
 
-  // The five *Status columns are deliberately separate. masterStatus is what the
+  // The *Status columns are deliberately separate. masterStatus is what the
   // requestor sees; the others are per-stage state a reviewer's guard reads, so a
   // stage can record its own outcome without overwriting the headline status.
   masterStatus              String    @default("DRAFT")
+  deptHeadStatus            String?
   idoEvaluationStatus       String?
   directorReviewStatus      String?
   idoFinalStatus            String?
@@ -29,6 +33,8 @@ model Request {
   requestStartAt            DateTime?
   requestEndAt              DateTime?
 
+  deptHeadSignatureUrl      String?
+  deptHeadSignedAt          DateTime?
   budgetOfficerSignatureUrl String?
   budgetOfficerSignedAt     DateTime?
   directorSignatureUrl      String?

@@ -8,7 +8,13 @@ import { TRPCError } from "@trpc/server";
  * and letting the role that can reset anybody's password also read everybody's
  * requests would make it the one account with no limit at all.
  */
-export const REQUEST_READER_ROLES = ["IDO_OFFICER", "IDO_CHAIRPERSON", "BUDGET_OFFICER", "DIRECTOR"] as const;
+export const REQUEST_READER_ROLES = [
+	"DEPT_HEAD",
+	"IDO_OFFICER",
+	"IDO_CHAIRPERSON",
+	"BUDGET_OFFICER",
+	"DIRECTOR",
+] as const;
 
 /**
  * The read rule for one request, in ONE place.

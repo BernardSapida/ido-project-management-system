@@ -74,6 +74,17 @@ export const env = createEnv({
 			.refine((value) => /^https?:\/\//.test(value), "must start with http:// or https://")
 			.refine((value) => !value.endsWith("/"), "must not end with a trailing slash")
 			.default("http://localhost:4000"),
+		/**
+		 * The external Client Satisfaction Measurement form - the link behind the
+		 * printed CSM QR code. The requestor answers it outside this app; the
+		 * approved request's banner shows the QR and opens this in a new tab.
+		 * Defaults to the address encoded in `public/images/tup-csm-qr.jpg`; set it
+		 * only if the office changes the form, and replace the poster with it.
+		 */
+		VITE_CSM_FORM_URL: z
+			.url()
+			.refine((value) => /^https?:\/\//.test(value), "must start with http:// or https://")
+			.default("https://forms.gle/4XFNt9xEgYK5jSeQ8"),
 		VITE_PUSHER_KEY: z.string().optional(),
 		VITE_PUSHER_CLUSTER: z.string().default("ap1"),
 	},

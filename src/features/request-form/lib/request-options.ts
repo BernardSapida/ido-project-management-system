@@ -131,18 +131,23 @@ export function priorityChip(value: string | null | undefined): { icon: LucideIc
 	return PRIORITY_CHIPS[value as Priority] ?? { icon: Minus, tone: "default" };
 }
 
-export const JUSTIFICATION_VALUES = [
-	"OPERATIONAL_NEED",
-	"SYSTEM_UPGRADE",
-	"NEW_FUNCTIONALITY",
-	"COMPLIANCE",
-	"COST_REDUCTION",
-	"OTHER",
-] as const;
+/**
+ * Why the work is needed. Four closed choices, as the office uses them.
+ *
+ * Requests filed before this list changed may still hold an older value
+ * (OPERATIONAL_NEED and the like); `justificationLabel` shows those in words
+ * rather than as a code.
+ */
+export const JUSTIFICATION_VALUES = ["MAINTENANCE", "UNDER_PPMP", "REPAIR", "EMERGENCY_URGENT"] as const;
 
 export type Justification = (typeof JUSTIFICATION_VALUES)[number];
 
-const JUSTIFICATION_LABELS: Record<Justification, string> = {
+const JUSTIFICATION_LABELS: Record<string, string> = {
+	EMERGENCY_URGENT: "Emergency/Urgent",
+	MAINTENANCE: "Maintenance",
+	REPAIR: "Repair",
+	UNDER_PPMP: "Under PPMP",
+	// Retired values, kept so old requests still read in words.
 	COMPLIANCE: "Compliance Requirement",
 	COST_REDUCTION: "Cost Reduction",
 	NEW_FUNCTIONALITY: "New Functionality",
@@ -152,11 +157,54 @@ const JUSTIFICATION_LABELS: Record<Justification, string> = {
 };
 
 export const JUSTIFICATION_OPTIONS: { label: string; value: Justification }[] = JUSTIFICATION_VALUES.map((value) => ({
-	label: JUSTIFICATION_LABELS[value],
+	label: JUSTIFICATION_LABELS[value] ?? value,
 	value,
 }));
 
 export function justificationLabel(value: string | null | undefined): string {
 	if (!value) return "—";
-	return JUSTIFICATION_LABELS[value as Justification] ?? value;
+	return JUSTIFICATION_LABELS[value] ?? value;
+}
+
+/* -------------------------------------------------------------------------- */
+/* The requestor department                                                    */
+
+/**
+ * The requestor department, set on their profile. Optional: a requestor with
+ * one is routed to the Dept. Head before IDO, one without goes straight to IDO.
+ */
+export const DEPARTMENT_VALUES = [
+	"ENGINEERING",
+	"LIBERAL_ARTS",
+	"MATH_AND_SCIENCE",
+	"INDUSTRIAL_TECHNOLOGY",
+	"INDUSTRIAL_EDUCATION",
+] as const;
+
+export type Department = (typeof DEPARTMENT_VALUES)[number];
+
+const DEPARTMENT_LABELS: Record<Department, string> = {
+	ENGINEERING: "Engineering",
+	INDUSTRIAL_EDUCATION: "Industrial Education",
+	INDUSTRIAL_TECHNOLOGY: "Industrial Technology",
+	LIBERAL_ARTS: "Liberal Arts",
+	MATH_AND_SCIENCE: "Math and Science",
+};
+
+/** The select value that means "no department" - a select cannot hold null. */
+export const NO_DEPARTMENT = "NONE";
+
+/** For the profile select: the five departments, then "None" to clear it. */
+export const DEPARTMENT_OPTIONS: { label: string; value: string }[] = [
+	...DEPARTMENT_VALUES.map((value) => ({ label: DEPARTMENT_LABELS[value], value })),
+	{ label: "None", value: NO_DEPARTMENT },
+];
+
+export function departmentLabel(value: string | null | undefined): string {
+	if (!value) return "—";
+	return DEPARTMENT_LABELS[value as Department] ?? value;
+}
+
+export function isDepartment(value: string | null | undefined): value is Department {
+	return Boolean(value) && (DEPARTMENT_VALUES as readonly string[]).includes(value as string);
 }

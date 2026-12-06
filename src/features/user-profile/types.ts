@@ -9,6 +9,7 @@ import type { UserRole } from "@/utils/config";
  */
 export interface ProfileUser {
 	createdAt: Date;
+	department: string | null;
 	email: string;
 	firstname: string;
 	id: string;

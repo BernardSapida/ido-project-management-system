@@ -19,7 +19,7 @@ import type { UserRole } from "@/utils/config";
  * ADMIN because administrators are seeded deliberately. The server rejects both
  * regardless - this array only decides what the dropdown offers.
  */
-export const STAFF_ROLE_VALUES = ["IDO_OFFICER", "IDO_CHAIRPERSON", "DIRECTOR", "BUDGET_OFFICER"] as const;
+export const STAFF_ROLE_VALUES = ["DEPT_HEAD", "IDO_OFFICER", "IDO_CHAIRPERSON", "DIRECTOR", "BUDGET_OFFICER"] as const;
 
 export type StaffRoleValue = (typeof STAFF_ROLE_VALUES)[number];
 

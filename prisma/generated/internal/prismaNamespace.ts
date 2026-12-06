@@ -80,12 +80,12 @@ export type PrismaVersion = {
 }
 
 /**
- * Prisma Client JS version: 7.9.1
- * Query Engine version: e922089b7d7502aff4249d5da3420f6fa55fc6ad
+ * Prisma Client JS version: 7.10.1
+ * Query Engine version: d1b3f377ca835d73fd50954a5e22128b9ebdd6b8
  */
 export const prismaVersion: PrismaVersion = {
-  client: "7.9.1",
-  engine: "e922089b7d7502aff4249d5da3420f6fa55fc6ad"
+  client: "7.10.1",
+  engine: "d1b3f377ca835d73fd50954a5e22128b9ebdd6b8"
 }
 
 /**
@@ -1367,7 +1367,9 @@ export const RequestScalarFieldEnum = {
   workScope: 'workScope',
   reference: 'reference',
   approverNote: 'approverNote',
+  department: 'department',
   masterStatus: 'masterStatus',
+  deptHeadStatus: 'deptHeadStatus',
   idoEvaluationStatus: 'idoEvaluationStatus',
   directorReviewStatus: 'directorReviewStatus',
   idoFinalStatus: 'idoFinalStatus',
@@ -1375,6 +1377,8 @@ export const RequestScalarFieldEnum = {
   completionStatus: 'completionStatus',
   requestStartAt: 'requestStartAt',
   requestEndAt: 'requestEndAt',
+  deptHeadSignatureUrl: 'deptHeadSignatureUrl',
+  deptHeadSignedAt: 'deptHeadSignedAt',
   budgetOfficerSignatureUrl: 'budgetOfficerSignatureUrl',
   budgetOfficerSignedAt: 'budgetOfficerSignedAt',
   directorSignatureUrl: 'directorSignatureUrl',
@@ -1448,6 +1452,7 @@ export const UserScalarFieldEnum = {
   lastname: 'lastname',
   role: 'role',
   position: 'position',
+  department: 'department',
   signatureUrl: 'signatureUrl',
   profileComplete: 'profileComplete',
   email: 'email',

@@ -168,6 +168,7 @@ export function BudgetActionButtons({
 			<AppCard
 				data-cy="budget-actions"
 				description="Confirm the request has a PPMP allocation, then approve it. Both outcomes are final for this stage."
+				descriptionLines="none"
 				headingLevel={2}
 				title="Your decision"
 			>

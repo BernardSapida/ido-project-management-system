@@ -31,6 +31,7 @@ export type UserMinAggregateOutputType = {
   lastname: string | null
   role: $Enums.Role | null
   position: string | null
+  department: string | null
   signatureUrl: string | null
   profileComplete: boolean | null
   email: string | null
@@ -48,6 +49,7 @@ export type UserMaxAggregateOutputType = {
   lastname: string | null
   role: $Enums.Role | null
   position: string | null
+  department: string | null
   signatureUrl: string | null
   profileComplete: boolean | null
   email: string | null
@@ -65,6 +67,7 @@ export type UserCountAggregateOutputType = {
   lastname: number
   role: number
   position: number
+  department: number
   signatureUrl: number
   profileComplete: number
   email: number
@@ -84,6 +87,7 @@ export type UserMinAggregateInputType = {
   lastname?: true
   role?: true
   position?: true
+  department?: true
   signatureUrl?: true
   profileComplete?: true
   email?: true
@@ -101,6 +105,7 @@ export type UserMaxAggregateInputType = {
   lastname?: true
   role?: true
   position?: true
+  department?: true
   signatureUrl?: true
   profileComplete?: true
   email?: true
@@ -118,6 +123,7 @@ export type UserCountAggregateInputType = {
   lastname?: true
   role?: true
   position?: true
+  department?: true
   signatureUrl?: true
   profileComplete?: true
   email?: true
@@ -208,6 +214,7 @@ export type UserGroupByOutputType = {
   lastname: string
   role: $Enums.Role
   position: string | null
+  department: string | null
   signatureUrl: string | null
   profileComplete: boolean
   email: string
@@ -246,6 +253,7 @@ export type UserWhereInput = {
   lastname?: Prisma.StringFilter<"User"> | string
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   position?: Prisma.StringNullableFilter<"User"> | string | null
+  department?: Prisma.StringNullableFilter<"User"> | string | null
   signatureUrl?: Prisma.StringNullableFilter<"User"> | string | null
   profileComplete?: Prisma.BoolFilter<"User"> | boolean
   email?: Prisma.StringFilter<"User"> | string
@@ -269,6 +277,7 @@ export type UserOrderByWithRelationInput = {
   lastname?: Prisma.SortOrder
   role?: Prisma.SortOrder
   position?: Prisma.SortOrderInput | Prisma.SortOrder
+  department?: Prisma.SortOrderInput | Prisma.SortOrder
   signatureUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   profileComplete?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -296,6 +305,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   lastname?: Prisma.StringFilter<"User"> | string
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   position?: Prisma.StringNullableFilter<"User"> | string | null
+  department?: Prisma.StringNullableFilter<"User"> | string | null
   signatureUrl?: Prisma.StringNullableFilter<"User"> | string | null
   profileComplete?: Prisma.BoolFilter<"User"> | boolean
   emailVerified?: Prisma.BoolFilter<"User"> | boolean
@@ -318,6 +328,7 @@ export type UserOrderByWithAggregationInput = {
   lastname?: Prisma.SortOrder
   role?: Prisma.SortOrder
   position?: Prisma.SortOrderInput | Prisma.SortOrder
+  department?: Prisma.SortOrderInput | Prisma.SortOrder
   signatureUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   profileComplete?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -341,6 +352,7 @@ export type UserScalarWhereWithAggregatesInput = {
   lastname?: Prisma.StringWithAggregatesFilter<"User"> | string
   role?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
   position?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  department?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   signatureUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   profileComplete?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   email?: Prisma.StringWithAggregatesFilter<"User"> | string
@@ -358,6 +370,7 @@ export type UserCreateInput = {
   lastname: string
   role?: $Enums.Role
   position?: string | null
+  department?: string | null
   signatureUrl?: string | null
   profileComplete?: boolean
   email: string
@@ -381,6 +394,7 @@ export type UserUncheckedCreateInput = {
   lastname: string
   role?: $Enums.Role
   position?: string | null
+  department?: string | null
   signatureUrl?: string | null
   profileComplete?: boolean
   email: string
@@ -404,6 +418,7 @@ export type UserUpdateInput = {
   lastname?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -427,6 +442,7 @@ export type UserUncheckedUpdateInput = {
   lastname?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -450,6 +466,7 @@ export type UserCreateManyInput = {
   lastname: string
   role?: $Enums.Role
   position?: string | null
+  department?: string | null
   signatureUrl?: string | null
   profileComplete?: boolean
   email: string
@@ -467,6 +484,7 @@ export type UserUpdateManyMutationInput = {
   lastname?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -484,6 +502,7 @@ export type UserUncheckedUpdateManyInput = {
   lastname?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -506,6 +525,7 @@ export type UserCountOrderByAggregateInput = {
   lastname?: Prisma.SortOrder
   role?: Prisma.SortOrder
   position?: Prisma.SortOrder
+  department?: Prisma.SortOrder
   signatureUrl?: Prisma.SortOrder
   profileComplete?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -523,6 +543,7 @@ export type UserMaxOrderByAggregateInput = {
   lastname?: Prisma.SortOrder
   role?: Prisma.SortOrder
   position?: Prisma.SortOrder
+  department?: Prisma.SortOrder
   signatureUrl?: Prisma.SortOrder
   profileComplete?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -540,6 +561,7 @@ export type UserMinOrderByAggregateInput = {
   lastname?: Prisma.SortOrder
   role?: Prisma.SortOrder
   position?: Prisma.SortOrder
+  department?: Prisma.SortOrder
   signatureUrl?: Prisma.SortOrder
   profileComplete?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -653,6 +675,7 @@ export type UserCreateWithoutSessionInput = {
   lastname: string
   role?: $Enums.Role
   position?: string | null
+  department?: string | null
   signatureUrl?: string | null
   profileComplete?: boolean
   email: string
@@ -675,6 +698,7 @@ export type UserUncheckedCreateWithoutSessionInput = {
   lastname: string
   role?: $Enums.Role
   position?: string | null
+  department?: string | null
   signatureUrl?: string | null
   profileComplete?: boolean
   email: string
@@ -713,6 +737,7 @@ export type UserUpdateWithoutSessionInput = {
   lastname?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -735,6 +760,7 @@ export type UserUncheckedUpdateWithoutSessionInput = {
   lastname?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -757,6 +783,7 @@ export type UserCreateWithoutAccountInput = {
   lastname: string
   role?: $Enums.Role
   position?: string | null
+  department?: string | null
   signatureUrl?: string | null
   profileComplete?: boolean
   email: string
@@ -779,6 +806,7 @@ export type UserUncheckedCreateWithoutAccountInput = {
   lastname: string
   role?: $Enums.Role
   position?: string | null
+  department?: string | null
   signatureUrl?: string | null
   profileComplete?: boolean
   email: string
@@ -817,6 +845,7 @@ export type UserUpdateWithoutAccountInput = {
   lastname?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -839,6 +868,7 @@ export type UserUncheckedUpdateWithoutAccountInput = {
   lastname?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -861,6 +891,7 @@ export type UserCreateWithoutRequestsInput = {
   lastname: string
   role?: $Enums.Role
   position?: string | null
+  department?: string | null
   signatureUrl?: string | null
   profileComplete?: boolean
   email: string
@@ -883,6 +914,7 @@ export type UserUncheckedCreateWithoutRequestsInput = {
   lastname: string
   role?: $Enums.Role
   position?: string | null
+  department?: string | null
   signatureUrl?: string | null
   profileComplete?: boolean
   email: string
@@ -921,6 +953,7 @@ export type UserUpdateWithoutRequestsInput = {
   lastname?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -943,6 +976,7 @@ export type UserUncheckedUpdateWithoutRequestsInput = {
   lastname?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -965,6 +999,7 @@ export type UserCreateWithoutAuditLogsInput = {
   lastname: string
   role?: $Enums.Role
   position?: string | null
+  department?: string | null
   signatureUrl?: string | null
   profileComplete?: boolean
   email: string
@@ -987,6 +1022,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   lastname: string
   role?: $Enums.Role
   position?: string | null
+  department?: string | null
   signatureUrl?: string | null
   profileComplete?: boolean
   email: string
@@ -1025,6 +1061,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   lastname?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1047,6 +1084,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   lastname?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1069,6 +1107,7 @@ export type UserCreateWithoutRequestCommentsInput = {
   lastname: string
   role?: $Enums.Role
   position?: string | null
+  department?: string | null
   signatureUrl?: string | null
   profileComplete?: boolean
   email: string
@@ -1091,6 +1130,7 @@ export type UserUncheckedCreateWithoutRequestCommentsInput = {
   lastname: string
   role?: $Enums.Role
   position?: string | null
+  department?: string | null
   signatureUrl?: string | null
   profileComplete?: boolean
   email: string
@@ -1129,6 +1169,7 @@ export type UserUpdateWithoutRequestCommentsInput = {
   lastname?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1151,6 +1192,7 @@ export type UserUncheckedUpdateWithoutRequestCommentsInput = {
   lastname?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1173,6 +1215,7 @@ export type UserCreateWithoutPermissionsInput = {
   lastname: string
   role?: $Enums.Role
   position?: string | null
+  department?: string | null
   signatureUrl?: string | null
   profileComplete?: boolean
   email: string
@@ -1195,6 +1238,7 @@ export type UserUncheckedCreateWithoutPermissionsInput = {
   lastname: string
   role?: $Enums.Role
   position?: string | null
+  department?: string | null
   signatureUrl?: string | null
   profileComplete?: boolean
   email: string
@@ -1233,6 +1277,7 @@ export type UserUpdateWithoutPermissionsInput = {
   lastname?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1255,6 +1300,7 @@ export type UserUncheckedUpdateWithoutPermissionsInput = {
   lastname?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileComplete?: Prisma.BoolFieldUpdateOperationsInput | boolean
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1353,6 +1399,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   lastname?: boolean
   role?: boolean
   position?: boolean
+  department?: boolean
   signatureUrl?: boolean
   profileComplete?: boolean
   email?: boolean
@@ -1377,6 +1424,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   lastname?: boolean
   role?: boolean
   position?: boolean
+  department?: boolean
   signatureUrl?: boolean
   profileComplete?: boolean
   email?: boolean
@@ -1394,6 +1442,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   lastname?: boolean
   role?: boolean
   position?: boolean
+  department?: boolean
   signatureUrl?: boolean
   profileComplete?: boolean
   email?: boolean
@@ -1411,6 +1460,7 @@ export type UserSelectScalar = {
   lastname?: boolean
   role?: boolean
   position?: boolean
+  department?: boolean
   signatureUrl?: boolean
   profileComplete?: boolean
   email?: boolean
@@ -1421,7 +1471,7 @@ export type UserSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "firstname" | "lastname" | "role" | "position" | "signatureUrl" | "profileComplete" | "email" | "emailVerified" | "image" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "firstname" | "lastname" | "role" | "position" | "department" | "signatureUrl" | "profileComplete" | "email" | "emailVerified" | "image" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   session?: boolean | Prisma.User$sessionArgs<ExtArgs>
   account?: boolean | Prisma.User$accountArgs<ExtArgs>
@@ -1451,6 +1501,11 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     lastname: string
     role: $Enums.Role
     position: string | null
+    /**
+     * Optional. A requestor with a department is routed to the Dept. Head
+     * before IDO; one without goes straight to IDO.
+     */
+    department: string | null
     signatureUrl: string | null
     profileComplete: boolean
     email: string
@@ -1894,6 +1949,7 @@ export interface UserFieldRefs {
   readonly lastname: Prisma.FieldRef<"User", 'String'>
   readonly role: Prisma.FieldRef<"User", 'Role'>
   readonly position: Prisma.FieldRef<"User", 'String'>
+  readonly department: Prisma.FieldRef<"User", 'String'>
   readonly signatureUrl: Prisma.FieldRef<"User", 'String'>
   readonly profileComplete: Prisma.FieldRef<"User", 'Boolean'>
   readonly email: Prisma.FieldRef<"User", 'String'>

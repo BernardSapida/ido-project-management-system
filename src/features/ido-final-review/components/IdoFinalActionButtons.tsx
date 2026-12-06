@@ -197,6 +197,7 @@ export function IdoFinalActionButtons({
 			<AppCard
 				data-cy="ido-final-actions"
 				description="Confirm the title, then sign. Both outcomes are final for this stage."
+				descriptionLines="none"
 				headingLevel={2}
 				title="Your decision"
 			>
