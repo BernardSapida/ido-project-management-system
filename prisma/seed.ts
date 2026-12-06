@@ -4,7 +4,7 @@ import { hashPassword } from "better-auth/crypto";
 import { PrismaClient } from "./generated/client";
 import type { Action, Role, STATUS } from "./generated/enums";
 import { type FlowActors, seedFlows } from "./seed-flows";
-import { signatureDataUri } from "./seed-signature";
+import { signatureFromFile } from "./seed-signature";
 
 const adapter = new PrismaPg({
 	connectionString: process.env.DATABASE_URL!,
@@ -28,6 +28,9 @@ const ROLE_DEFAULT_PERMISSIONS: Record<string, Action[]> = {
 
 const PASSWORD = "@Password123";
 
+/** There are two requestors, and the flow demo data needs exactly one: the one with a signature. */
+const FLOW_REQUESTOR_EMAIL = "smith.doe@gmail.com";
+
 /**
  * One sign-in-ready account per role.
  *
@@ -50,28 +53,40 @@ const ACCOUNTS = [
 		position: null,
 		status: "active" as STATUS,
 		profileComplete: true,
+		signatureUrl: signatureFromFile("admin-super-admin.png", "Super Admin"),
+	},
+	{
+		email: "john.doe@gmail.com",
+		firstname: "John",
+		lastname: "Doe",
+		name: "John Doe",
+		role: "USER" as Role,
+		position: "FACULTY_REPRESENTATIVE",
+		status: "active" as STATUS,
+		/*
+		 * Deliberately NO signature: `profileComplete` IS "has a signature", so the
+		 * profile gate sends him to /profile on first sign-in to upload one. That is
+		 * flow 01 step 2, and this account exists to demonstrate it.
+		 */
+		profileComplete: false,
 		signatureUrl: null,
 	},
 	{
-		email: "user@gmail.com",
-		firstname: "Juan",
-		lastname: "Dela Cruz",
-		name: "Juan Dela Cruz",
+		email: "smith.doe@gmail.com",
+		firstname: "Smith",
+		lastname: "Doe",
+		name: "Smith Doe",
 		role: "USER" as Role,
 		position: "FACULTY_REPRESENTATIVE",
 		status: "active" as STATUS,
 		profileComplete: true,
 		/*
-		 * The requestor signs too, and leaving this null was wrong for the demo
-		 * data even though flow 01 step 2 is where a real user uploads theirs.
-		 * Every seeded request is ALREADY filed, and the requestor's signature is
-		 * on the form from the moment it is - so a null here printed fifteen
-		 * historical forms with the Faculty Representative row carrying a date and
-		 * a time under an empty name and an empty signature box. Step 2 is still
-		 * demonstrable from Profile, and a genuinely new sign-up still has nothing
-		 * here until they upload one.
+		 * The requestor the seeded demo requests belong to (see FLOW_REQUESTOR_EMAIL).
+		 * Every seeded request is ALREADY filed, and the requestor's signature is on
+		 * the form from the moment it is - a null here printed fifteen historical
+		 * forms with an empty signature box.
 		 */
-		signatureUrl: signatureDataUri("Juan Dela Cruz"),
+		signatureUrl: signatureFromFile("user-smith-doe.png", "Smith Doe"),
 	},
 	{
 		email: "ido-officer@gmail.com",
@@ -82,7 +97,7 @@ const ACCOUNTS = [
 		position: null,
 		status: "active" as STATUS,
 		profileComplete: true,
-		signatureUrl: signatureDataUri("Ida Reyes"),
+		signatureUrl: signatureFromFile("ido-officer-ida-reyes.png", "Ida Reyes"),
 	},
 	{
 		email: "ido-chairperson@gmail.com",
@@ -93,7 +108,7 @@ const ACCOUNTS = [
 		position: null,
 		status: "active" as STATUS,
 		profileComplete: true,
-		signatureUrl: signatureDataUri("Carlos Santos"),
+		signatureUrl: signatureFromFile("ido-chairperson-carlos-santos.png", "Carlos Santos"),
 	},
 	{
 		email: "director@gmail.com",
@@ -104,7 +119,7 @@ const ACCOUNTS = [
 		position: null,
 		status: "active" as STATUS,
 		profileComplete: true,
-		signatureUrl: signatureDataUri("Divina Ramos"),
+		signatureUrl: signatureFromFile("director-divina-ramos.png", "Divina Ramos"),
 	},
 	{
 		email: "budget-officer@gmail.com",
@@ -115,7 +130,7 @@ const ACCOUNTS = [
 		position: null,
 		status: "active" as STATUS,
 		profileComplete: true,
-		signatureUrl: signatureDataUri("Ben Cruz"),
+		signatureUrl: signatureFromFile("budget-officer-ben-cruz.png", "Ben Cruz"),
 	},
 ];
 
@@ -138,8 +153,45 @@ const TEST_POSTS = [
 	},
 ];
 
+/**
+ * Delete EVERYTHING and start from an empty database. Opt-in only:
+ * `pnpm db:reseed`, or `SEED_RESET=true`. A plain `db:seed` never deletes.
+ *
+ * Every table except Prisma's own migration history, discovered from the
+ * database rather than listed here, so a table added by a later migration is
+ * wiped too instead of surviving and colliding with the re-seeded rows.
+ */
+async function wipeEverything(): Promise<void> {
+	const target = new URL(process.env.DATABASE_URL ?? "postgresql://unset");
+
+	console.log(`🧹 RESET: deleting all data in "${target.pathname.slice(1)}" on ${target.host}`);
+
+	const tables = await prisma.$queryRaw<{ tablename: string }[]>`
+		SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
+
+	if (tables.length > 0) {
+		const list = tables.map(({ tablename }) => `"public"."${tablename}"`).join(", ");
+
+		await prisma.$executeRawUnsafe(`TRUNCATE TABLE ${list} RESTART IDENTITY CASCADE`);
+	}
+
+	console.log(`  ✓ cleared ${tables.length} tables`);
+}
+
 async function main() {
 	console.log("🌱 Seeding database...");
+
+	if (process.argv.includes("--reset") || process.env.SEED_RESET === "true") {
+		await wipeEverything();
+	}
+
+	// The seed upserts, which would put a seeded account back to its seeded values
+	// - un-doing a signature somebody uploaded since. Docker runs it on every start,
+	// so there it only ever fills an empty database.
+	if (process.env.SEED_IF_EMPTY === "true" && (await prisma.user.count()) > 0) {
+		console.log("  ✓ database already has accounts - leaving it alone (use reseed to start over)");
+		return;
+	}
 
 	// Hashed with Better Auth's own function, not bcrypt directly: sign-in
 	// verifies with the same one, so anything else produces an account that
@@ -172,13 +224,20 @@ async function main() {
 				data: {
 					id: randomUUID(),
 					userId: user.id,
-					accountId: email,
+					// The user's id, not the email: Better Auth 1.7 finds the credential
+					// row by `accountId === user.id`, so an email here is an account that
+					// exists and can never sign in.
+					accountId: user.id,
 					providerId: "credential",
 					password: hashedPassword,
 					createdAt: new Date(),
 					updatedAt: new Date(),
 				},
 			});
+		} else if (existingCredential.accountId !== user.id) {
+			// Repairs rows written by an older seed (accountId was the email). Only the
+			// key is corrected; the password stays whatever its owner set.
+			await prisma.account.update({ where: { id: existingCredential.id }, data: { accountId: user.id } });
 		}
 
 		const actions = ROLE_DEFAULT_PERMISSIONS[account.role] ?? [];
@@ -189,7 +248,7 @@ async function main() {
 			});
 		}
 
-		byRole.set(account.role, {
+		if (account.role !== "USER" || email === FLOW_REQUESTOR_EMAIL) byRole.set(account.role, {
 			id: user.id,
 			name: account.name,
 			signatureUrl: account.signatureUrl ?? "",

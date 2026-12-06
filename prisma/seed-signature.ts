@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
 
 /**
@@ -176,4 +179,25 @@ export function signatureDataUri(name: string): string {
 	}
 
 	return `data:image/png;base64,${encodePng(px).toString("base64")}`;
+}
+
+/**
+ * A dedicated signature from `public/images/signatures/`, as a `data:` URI.
+ *
+ * Same reasoning as above for `data:` rather than an S3 object: the seed has to
+ * work with no bucket, and everything downstream (the stamped copies, the PDF)
+ * already accepts a `data:` URI. Falls back to the generated scribble, loudly,
+ * if the file has gone missing - a seed that stops over a picture is worse than
+ * one that prints a placeholder and says so.
+ */
+export function signatureFromFile(fileName: string, fallbackName: string): string {
+	const file = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "images", "signatures", fileName);
+
+	if (!existsSync(file)) {
+		console.warn(`  ! signature file not found: ${file} - using a generated one for ${fallbackName}`);
+
+		return signatureDataUri(fallbackName);
+	}
+
+	return `data:image/png;base64,${readFileSync(file).toString("base64")}`;
 }

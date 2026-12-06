@@ -71,9 +71,13 @@ const config = defineConfig({
 		 * "Cannot read properties of null (reading 'useMemo')". Leaving react external
 		 * to both builds is the only arrangement where they share an instance.
 		 */
-		process.env.VERCEL
-			? nitro({ traceDeps: ["react", "react-dom"] })
-			: netlify(),
+		// LAN_BUILD (`pnpm build:lan`) emits a plain Node server for an
+		// on-premise machine: `.output/server/index.mjs`.
+		process.env.LAN_BUILD
+			? nitro({ preset: "node-server", traceDeps: ["react", "react-dom"] })
+			: process.env.VERCEL
+				? nitro({ traceDeps: ["react", "react-dom"] })
+				: netlify(),
 		tailwindcss(),
 		tanstackStart(),
 		viteReact(),

@@ -1,0 +1,7 @@
+# These run INSIDE a Linux container. With core.autocrlf (the Windows default) a
+# clone would turn them into CRLF and `sh docker/setup.sh` would fail on the \r.
+Dockerfile text eol=lf
+.dockerignore text eol=lf
+docker-compose.yml text eol=lf
+*.sh text eol=lf
+docker/** text eol=lf

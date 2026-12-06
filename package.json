@@ -2,11 +2,13 @@
   "name": "npm-tanstack-start-monolith-template",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@11.17.0",
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "dev": "vite dev --port 4000",
     "generate-routes": "tsr generate",
     "build": "vite build",
+    "build:lan": "dotenv -v LAN_BUILD=1 -- vite build",
+    "start:lan": "dotenv -e .env.local -v PORT=4000 -v NODE_ENV=production -- node .output/server/index.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "format": "biome format",
@@ -19,6 +21,7 @@
     "db:migrate": "dotenv -e .env.local -- prisma migrate dev",
     "db:studio": "dotenv -e .env.local -- prisma studio",
     "db:seed": "dotenv -e .env.local -- prisma db seed",
+    "db:reseed": "dotenv -e .env.local -- tsx prisma/seed.ts --reset",
     "generate:palettes": "tsx scripts/generate-palettes.ts",
     "s3:sweep": "dotenv -e .env.local -e .env -- tsx scripts/s3-sweep.ts"
   },

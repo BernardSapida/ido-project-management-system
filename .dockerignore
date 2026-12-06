@@ -1,0 +1,19 @@
+node_modules
+.output
+dist
+dist-ssr
+.git
+.netlify
+.vercel
+.tanstack
+.claude
+.agents
+cypress
+documents
+specs
+flows
+agent-resources
+# Secrets and local config never enter an image.
+.env
+.env.*
+*.local

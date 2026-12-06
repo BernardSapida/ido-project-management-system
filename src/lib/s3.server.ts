@@ -63,16 +63,38 @@ function assertS3Config(): S3Config {
  * whole API rather than the one procedure that needs it.
  */
 let client: S3Client | undefined;
+let publicClient: S3Client | undefined;
+
+function buildClient(config: S3Config, endpoint: string | undefined): S3Client {
+	return new S3Client({
+		credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
+		region: config.region,
+		// Self-hosted storage on the LAN. Path-style, because `<bucket>.192.168.0.100`
+		// does not resolve; checksums only when required, so a presigned PUT carries
+		// nothing the browser cannot honour.
+		...(endpoint && {
+			endpoint,
+			forcePathStyle: true,
+			requestChecksumCalculation: "WHEN_REQUIRED" as const,
+		}),
+	});
+}
 
 function s3(config: S3Config): S3Client {
-	if (!client) {
-		client = new S3Client({
-			credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
-			region: config.region,
-		});
-	}
+	client ??= buildClient(config, env.APP_S3_ENDPOINT);
 
 	return client;
+}
+
+/**
+ * The client that SIGNS upload URLs. The host is part of a presigned signature,
+ * so it has to be the address the browser will call, which can differ from the
+ * one the server itself uses (see `APP_S3_PUBLIC_ENDPOINT`).
+ */
+function s3ForBrowser(config: S3Config): S3Client {
+	publicClient ??= buildClient(config, env.APP_S3_PUBLIC_ENDPOINT ?? env.APP_S3_ENDPOINT);
+
+	return publicClient;
 }
 
 /**
@@ -87,6 +109,9 @@ function s3(config: S3Config): S3Client {
  * Kept in this shape rather than storing a bare key because every row in the
  * database already holds one, `keyFromPublicUrl` reads it back, and
  * `scripts/s3-sweep.ts` compares rows to bucket listings through both.
+ *
+ * The same shape is kept when `APP_S3_ENDPOINT` points at MinIO. It is only a
+ * label there - nothing contacts Amazon - and `storageKeyOf` depends on it.
  */
 function publicUrl(config: S3Config, key: string): string {
 	return `https://${config.bucket}.s3.${config.region}.amazonaws.com/${key}`;
@@ -152,7 +177,7 @@ export async function presignImageUpload({
 	const key = keyFor(folder, fileName);
 
 	const uploadUrl = await getSignedUrl(
-		s3(config),
+		s3ForBrowser(config),
 		new PutObjectCommand({ Bucket: config.bucket, ContentType: contentType, Key: key }),
 		{ expiresIn: UPLOAD_URL_TTL_SECONDS },
 	);

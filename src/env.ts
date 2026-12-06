@@ -28,6 +28,20 @@ export const env = createEnv({
 		APP_AWS_S3_BUCKET: z.string().optional(),
 		APP_AWS_ACCESS_KEY_ID: z.string().optional(),
 		APP_AWS_SECRET_ACCESS_KEY: z.string().optional(),
+
+		/**
+		 * Set only to use a self-hosted, S3-compatible store (MinIO) instead of
+		 * AWS, e.g. `http://192.168.0.100:9000`. The browser uploads to this
+		 * address directly, so it must be reachable from the client machines -
+		 * never `localhost` when other PCs connect.
+		 */
+		APP_S3_ENDPOINT: z.url().optional(),
+		/**
+		 * The address BROWSERS use for uploads, when it differs from the one the
+		 * server uses (Docker: the server reaches storage as `http://storage:8333`,
+		 * browsers as `http://<server-ip>:4001`). Defaults to APP_S3_ENDPOINT.
+		 */
+		APP_S3_PUBLIC_ENDPOINT: z.url().optional(),
 	},
 
 	/**

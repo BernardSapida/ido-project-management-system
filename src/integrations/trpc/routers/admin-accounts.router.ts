@@ -110,7 +110,9 @@ export const adminAccountsRouter = {
 	 * `auth.api.signUpEmail` auto-signs-in whoever it creates, which on this
 	 * screen would replace the ADMIN's own session with the new officer's. So the
 	 * two rows are written directly, exactly as `prisma/seed.ts` writes them -
-	 * `providerId: "credential"`, `accountId` the lowercased email, and the
+	 * `providerId: "credential"`, `accountId` the USER'S ID (Better Auth 1.7
+	 * finds the credential row by `accountId === user.id`; an email there makes
+	 * the account exist and never sign in), and the
 	 * password put through Better Auth's OWN `hashPassword`. Any other hash
 	 * produces an account that exists and can never sign in, and the failure looks
 	 * to its owner like a wrong password.
@@ -180,7 +182,7 @@ export const adminAccountsRouter = {
 
 				await tx.account.create({
 					data: {
-						accountId: input.email,
+						accountId: userId,
 						createdAt: new Date(),
 						id: randomUUID(),
 						password: hashedPassword,

@@ -1,0 +1,79 @@
+# IPMS, all in Docker. From the project folder:
+#
+#   copy .env.docker.example .env.docker      (then edit it)
+#   docker compose --env-file .env.docker up -d --build
+#
+# Only ports 4000 (app) and 4001 (file storage) are published. The database is
+# reachable by the app alone.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ipms
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.docker}
+      POSTGRES_USER: ipms
+    volumes:
+      - ipms-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ipms -d ipms"]
+      interval: 3s
+      retries: 20
+
+  storage:
+    image: chrislusf/seaweedfs
+    restart: unless-stopped
+    command: server -dir=/data -s3
+    environment:
+      AWS_ACCESS_KEY_ID: ipms
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET:?set STORAGE_SECRET in .env.docker}
+    ports:
+      - "4001:8333"
+    volumes:
+      - ipms-storage-data:/data
+
+  # Runs once per `up`: migrations, bucket, optional seed. Then exits.
+  setup:
+    build:
+      args:
+        VITE_BASE_URL: http://${SERVER_IP:?set SERVER_IP in .env.docker}:4000
+      context: .
+    image: ipms-app
+    command: ["sh", "docker/setup.sh"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+      storage:
+        condition: service_started
+    environment: &app-env
+      APP_AWS_ACCESS_KEY_ID: ipms
+      APP_AWS_REGION: us-east-1
+      APP_AWS_S3_BUCKET: ipms-uploads
+      APP_AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET}
+      # The server talks to storage over Docker's own network, so it keeps working
+      # even when the LAN is down. Only BROWSERS need the LAN address, for uploads.
+      APP_S3_ENDPOINT: http://storage:8333
+      APP_S3_PUBLIC_ENDPOINT: http://${SERVER_IP}:4001
+      BETTER_AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env.docker}
+      DATABASE_URL: postgresql://ipms:${DB_PASSWORD}@db:5432/ipms
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
+      # Seed only an EMPTY database, so a restart never resets what users did
+      # (a signature John Doe uploaded, for one). `reseed` wipes first, then seeds.
+      SEED_IF_EMPTY: "true"
+      VITE_BASE_URL: http://${SERVER_IP}:4000
+
+  app:
+    image: ipms-app
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment: *app-env
+    ports:
+      - "4000:4000"
+
+volumes:
+  ipms-db-data:
+  ipms-storage-data:

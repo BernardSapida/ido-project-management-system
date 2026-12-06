@@ -21,3 +21,5 @@ todos.json
 
 # Local Vercel folder
 .vercel
+# .env.docker is committed ON PURPOSE: demo passwords for a closed, LAN-only system.
+# .env / .env.local stay ignored - they hold real cloud credentials.
