@@ -250,7 +250,7 @@ switch ($Action) {
 		Write-Host "  Open on any laptop plugged into the router: $url"
 		if ((Get-EnvValue "SEED_DEMO_DATA") -eq "true") {
 			Write-Host "  Starting accounts (password @Password123): admin@gmail.com, john.doe@gmail.com, smith.doe@gmail.com,"
-			Write-Host "  ido-officer@gmail.com, ido-chairperson@gmail.com, director@gmail.com, budget-officer@gmail.com"
+			Write-Host "  ido-officer@gmail.com, ido-chairperson@gmail.com, director@gmail.com, budget-officer@gmail.com, head@gmail.com"
 		}
 		Write-Host ""
 	}
