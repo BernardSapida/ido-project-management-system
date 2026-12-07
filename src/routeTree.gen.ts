@@ -25,6 +25,7 @@ import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticate
 import { Route as ApiPostsRouteImport } from './routes/api/posts'
 import { Route as DevThemeRouteImport } from './routes/dev/theme'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedRequestLogsIndexRouteImport } from './routes/_authenticated/request-logs/index'
 import { Route as AuthenticatedRequestsIndexRouteImport } from './routes/_authenticated/requests/index'
 import { Route as AuthenticatedRequestsNewRouteImport } from './routes/_authenticated/requests/new'
 import { Route as ApiAppConfigRouteImport } from './routes/api/app/config'
@@ -128,6 +129,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedRequestLogsIndexRoute =
+  AuthenticatedRequestLogsIndexRouteImport.update({
+    id: '/request-logs/',
+    path: '/request-logs/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedRequestsIndexRoute =
   AuthenticatedRequestsIndexRouteImport.update({
     id: '/requests/',
@@ -284,6 +291,7 @@ export interface FileRoutesByFullPath {
   '/api/pusher/auth': typeof ApiPusherAuthRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/request-logs/': typeof AuthenticatedRequestLogsIndexRoute
   '/requests/': typeof AuthenticatedRequestsIndexRoute
   '/requests/$requestId/budget-review': typeof AuthenticatedRequestsRequestIdBudgetReviewRoute
   '/requests/$requestId/dept-head-review': typeof AuthenticatedRequestsRequestIdDeptHeadReviewRoute
@@ -323,6 +331,7 @@ export interface FileRoutesByTo {
   '/api/pusher/auth': typeof ApiPusherAuthRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/request-logs': typeof AuthenticatedRequestLogsIndexRoute
   '/requests': typeof AuthenticatedRequestsIndexRoute
   '/requests/$requestId/budget-review': typeof AuthenticatedRequestsRequestIdBudgetReviewRoute
   '/requests/$requestId/dept-head-review': typeof AuthenticatedRequestsRequestIdDeptHeadReviewRoute
@@ -365,6 +374,7 @@ export interface FileRoutesById {
   '/api/pusher/auth': typeof ApiPusherAuthRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/request-logs/': typeof AuthenticatedRequestLogsIndexRoute
   '/_authenticated/requests/': typeof AuthenticatedRequestsIndexRoute
   '/_authenticated/requests/$requestId/budget-review': typeof AuthenticatedRequestsRequestIdBudgetReviewRoute
   '/_authenticated/requests/$requestId/dept-head-review': typeof AuthenticatedRequestsRequestIdDeptHeadReviewRoute
@@ -407,6 +417,7 @@ export interface FileRouteTypes {
     | '/api/pusher/auth'
     | '/api/trpc/$'
     | '/admin/'
+    | '/request-logs/'
     | '/requests/'
     | '/requests/$requestId/budget-review'
     | '/requests/$requestId/dept-head-review'
@@ -446,6 +457,7 @@ export interface FileRouteTypes {
     | '/api/pusher/auth'
     | '/api/trpc/$'
     | '/admin'
+    | '/request-logs'
     | '/requests'
     | '/requests/$requestId/budget-review'
     | '/requests/$requestId/dept-head-review'
@@ -487,6 +499,7 @@ export interface FileRouteTypes {
     | '/api/pusher/auth'
     | '/api/trpc/$'
     | '/_authenticated/admin/'
+    | '/_authenticated/request-logs/'
     | '/_authenticated/requests/'
     | '/_authenticated/requests/$requestId/budget-review'
     | '/_authenticated/requests/$requestId/dept-head-review'
@@ -639,6 +652,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/request-logs/': {
+      id: '/_authenticated/request-logs/'
+      path: '/request-logs'
+      fullPath: '/request-logs/'
+      preLoaderRoute: typeof AuthenticatedRequestLogsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/requests/': {
       id: '/_authenticated/requests/'
@@ -820,6 +840,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedRequestsNewRoute: typeof AuthenticatedRequestsNewRoute
+  AuthenticatedRequestLogsIndexRoute: typeof AuthenticatedRequestLogsIndexRoute
   AuthenticatedRequestsIndexRoute: typeof AuthenticatedRequestsIndexRoute
   AuthenticatedRequestsRequestIdBudgetReviewRoute: typeof AuthenticatedRequestsRequestIdBudgetReviewRoute
   AuthenticatedRequestsRequestIdDeptHeadReviewRoute: typeof AuthenticatedRequestsRequestIdDeptHeadReviewRoute
@@ -839,6 +860,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedRequestsNewRoute: AuthenticatedRequestsNewRoute,
+  AuthenticatedRequestLogsIndexRoute: AuthenticatedRequestLogsIndexRoute,
   AuthenticatedRequestsIndexRoute: AuthenticatedRequestsIndexRoute,
   AuthenticatedRequestsRequestIdBudgetReviewRoute:
     AuthenticatedRequestsRequestIdBudgetReviewRoute,

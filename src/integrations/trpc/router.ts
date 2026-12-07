@@ -7,6 +7,7 @@ import { csmRouter } from "./routers/csm.router";
 import { postRouter } from "./routers/post.router";
 import { profileRouter } from "./routers/profile.router";
 import { requestRouter } from "./routers/request.router";
+import { requestLogRouter } from "./routers/request-log.router";
 import { uploadRouter } from "./routers/upload.router";
 import { userRouter } from "./routers/user.router";
 
@@ -20,6 +21,7 @@ export const trpcRouter = createTRPCRouter({
 	post: postRouter,
 	profile: profileRouter,
 	request: requestRouter,
+	requestLog: requestLogRouter,
 	upload: uploadRouter,
 });
 

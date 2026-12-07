@@ -1,3 +1,4 @@
+import { FileText, LayoutDashboard, ScrollText, UserCircle, Users } from "lucide-react";
 import {
 	filterNavItems,
 	groupNavItems,
@@ -7,7 +8,6 @@ import {
 	type NavGroup as UiNavGroup,
 	type NavItem as UiNavItem,
 } from "@/components/web-ui";
-import { FileText, LayoutDashboard, UserCircle, Users } from "lucide-react";
 import type { UserRole } from "@/utils/config";
 
 // --- Types ---
@@ -53,6 +53,13 @@ export const navigationItems: NavItem[] = [
 		// `exact`, so Accounts is not also lit up on any page added under /admin -
 		// two active items tell the reader neither of them is where they are.
 		exact: true,
+	},
+	{
+		href: "/request-logs",
+		title: "Requests Logs",
+		description: "Every request filed, and the yearly report",
+		icon: ScrollText,
+		roles: ["IDO_CHAIRPERSON", "ADMIN"],
 	},
 ];
 
