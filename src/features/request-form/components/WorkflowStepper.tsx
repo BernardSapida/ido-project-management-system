@@ -1,5 +1,5 @@
-import { AppStepper } from "@/components/web-ui";
 import { ClipboardCheck, FileText, Gavel, type LucideIcon, Search, Send, ShieldCheck, UserCheck } from "lucide-react";
+import { AppStepper } from "@/components/web-ui";
 
 interface WorkflowStepperProps {
 	/** Set only on a request filed with a department; adds the Dept. Head step. */
@@ -93,6 +93,12 @@ export function WorkflowStepper({ deptHeadStatus, idoEvaluationStatus, masterSta
 	const isReturned = masterStatus === "RETURNED" || idoEvaluationStatus === "RETURNED_TO_REQUESTOR";
 	const isRejected = REJECTED_STATUSES.has(masterStatus);
 	const isAtDeptHead = masterStatus === "UNDER_DEPT_HEAD_REVIEW" || masterStatus === "DEPT_HEAD_REJECTED";
+	/*
+	 * The Dept. Head's approval puts `masterStatus` back to SUBMITTED, which on
+	 * its own would pin the marker at "Submitted" - BEFORE the Dept. Head step it
+	 * has just passed. Past the Dept. Head, SUBMITTED means "with IDO now".
+	 */
+	const isPastDeptHead = hasDeptHead && masterStatus === "SUBMITTED";
 
 	// A returned request sits at the desk that sent it back: the Dept. Head, or
 	// the IDO stage wherever its master status happens to read.
@@ -101,7 +107,9 @@ export function WorkflowStepper({ deptHeadStatus, idoEvaluationStatus, masterSta
 			? DEPT_HEAD_INSERT_AT
 			: isReturned
 				? shift(2)
-				: shift(STEP_INDEX_BY_STATUS[masterStatus] ?? 0);
+				: isPastDeptHead
+					? shift(2)
+					: shift(STEP_INDEX_BY_STATUS[masterStatus] ?? 0);
 
 	const steps = allSteps.map((step, index) => {
 		if (index !== currentStep || (!isReturned && !isRejected)) return { ...step };
